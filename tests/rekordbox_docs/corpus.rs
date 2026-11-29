@@ -403,16 +403,10 @@ fn document_matches_filters(document: &CorpusDocument, query: &NormalizedQuery) 
         return false;
     }
 
-    if !query.search_terms.is_empty()
-        && !query
-            .search_terms
-            .iter()
-            .all(|term| document.searchable_text.contains(term))
-    {
-        return false;
-    }
-
-    true
+    query
+        .search_terms
+        .iter()
+        .all(|term| document.searchable_text.contains(term))
 }
 
 fn score_document(document: &CorpusDocument, query: &NormalizedQuery) -> i32 {
