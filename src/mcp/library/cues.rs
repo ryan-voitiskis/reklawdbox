@@ -15,7 +15,7 @@ pub(in crate::mcp) fn list(
             p.track_id.as_deref(),
             p.comment_exact.as_deref(),
             p.memory_points_only.unwrap_or(false),
-            p.limit.unwrap_or(50).min(200),
+            p.limit.unwrap_or(50).min(cues::MAX_PAGE_SIZE),
             p.offset.unwrap_or(0),
         )
         .map_err(db_error)?,
@@ -27,12 +27,7 @@ fn inventory(
     track: Option<&str>,
     comment: &str,
 ) -> Result<cues::RemovalInventory, McpError> {
-    if comment.trim().is_empty() {
-        return Err(McpError::invalid_params(
-            "Provide a nonblank exact memory point comment",
-            None,
-        ));
-    }
+    removal::parse_comment(comment).map_err(|message| McpError::invalid_params(message, None))?;
     cues::removal_inventory(conn, track, comment).map_err(db_error)
 }
 
@@ -51,17 +46,8 @@ pub(in crate::mcp) fn verify(
     conn: &Connection,
     p: VerifyCueRemovalParams,
 ) -> Result<CallToolResult, McpError> {
-    if p.verification_fingerprint.len() != 64
-        || !p
-            .verification_fingerprint
-            .bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-    {
-        return Err(McpError::invalid_params(
-            "Expected the lowercase SHA-256 fingerprint from preview_cue_removal",
-            None,
-        ));
-    }
+    removal::parse_fingerprint(&p.verification_fingerprint)
+        .map_err(|message| McpError::invalid_params(message, None))?;
     ok_json(&removal::verify(
         inventory(conn, p.track_id.as_deref(), &p.comment_exact)?,
         &p.verification_fingerprint,

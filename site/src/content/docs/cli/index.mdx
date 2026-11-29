@@ -27,6 +27,7 @@ CLI commands load env vars from `.mcp.json` automatically — same config as the
 |---------|-------------|
 | `analyze` | Batch audio analysis |
 | `backup` | Manage Rekordbox library backups |
+| `cues` | Inspect cues and verify manual memory point removal |
 | `health` | Inspect library health and duplicates |
 | `hydrate` | Batch enrichment and audio analysis |
 | `read-tags` | Read native audio-file metadata |
@@ -41,6 +42,22 @@ CLI commands load env vars from `.mcp.json` automatically — same config as the
 {/* doc-contract:cli command=root surface=none */}
 
 ---
+
+## `cues`
+
+{/* doc-contract:cli command=cues surface=none */}
+
+All three commands print JSON. Omit `--track-id` for the full collection.
+
+```bash
+reklawdbox cues list --comment 'CUE(Auto)' --memory-points-only
+reklawdbox cues preview-removal --track-id 42 --comment 'CUE(Auto)'
+reklawdbox cues verify-removal --track-id 42 --comment 'CUE(Auto)' --fingerprint "$fingerprint"
+```
+
+List accepts `--limit` (default 50, capped at 200) and `--offset` (default 0). A zero limit returns just the totals and an empty row list.
+Save the preview’s `verification_fingerprint` as `fingerprint` before making manual edits in Rekordbox. Preview and verify require a nonblank, case-sensitive comment.
+A successful verification requires zero remaining matching memory points and the same active track identities and protected cue rows. A mismatch prints `verified: false` and exits nonzero. See the [Cues skill](/getting-started/skills/) for a per-track workflow.
 
 ## `health`
 

@@ -3,6 +3,8 @@ use rusqlite::{Connection, Result, params, params_from_iter, types::ValueRef};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
+pub(crate) const MAX_PAGE_SIZE: u32 = 200;
+
 const ACTIVE_CUES: &str = "FROM djmdCue q JOIN djmdContent t ON t.ID = q.ContentID
     WHERE COALESCE(q.rb_local_deleted, 0) = 0 AND COALESCE(t.rb_local_deleted, 0) = 0";
 

@@ -12,6 +12,8 @@ use std::{
 use tempfile::TempDir;
 use tokio::{process::Child, time::timeout};
 
+#[path = "read_workflows/cues.rs"]
+mod cues;
 #[path = "read_workflows/health.rs"]
 mod health;
 

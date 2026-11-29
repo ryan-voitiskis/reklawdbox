@@ -18,6 +18,8 @@ pub(crate) enum Cli {
     Analyze(super::analyze::AnalyzeArgs),
     /// Manage Rekordbox library backups
     Backup(super::backup::BackupArgs),
+    /// Inspect cues and verify manual removal of matching memory points
+    Cues(super::cues::CueArgs),
     /// Inspect collection health and duplicates (read-only JSON)
     Health(super::health::HealthArgs),
     /// Batch enrichment + analysis (Discogs and audio analysis)
@@ -62,6 +64,7 @@ pub(crate) async fn run() -> Result<(), Box<dyn std::error::Error>> {
     match Cli::parse() {
         Cli::Analyze(args) => super::analyze::run_analyze(args).await,
         Cli::Backup(args) => super::backup::run_backup(args).await,
+        Cli::Cues(args) => super::cues::run(args),
         Cli::Health(args) => super::health::run(args).await,
         Cli::Hydrate(args) => super::hydrate::run_hydrate(args).await,
         Cli::ReadTags(args) => super::tags::run_read_tags(args),
@@ -125,6 +128,7 @@ mod tests {
             [
                 "analyze",
                 "backup",
+                "cues",
                 "health",
                 "hydrate",
                 "read-tags",
