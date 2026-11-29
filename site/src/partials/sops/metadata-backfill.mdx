@@ -352,7 +352,7 @@ The agent may optionally web-research remaining gaps, but this is not required. 
 
 ### 4. Export
 
-**Pre-export gate (enforced by tool).** `write_xml` checks whether `backfill_labels` reported unlabeled tracks. If so, it returns an error unless `skip_label_gate=true` is passed.
+**Pre-export gate (enforced by tool).** `write_xml` checks whether an earlier `backfill_labels` in the same server session reported unresolved labels. If so, it returns an error unless `skip_label_gate=true` is passed.
 
 Before calling `write_xml(skip_label_gate=true)`, confirm:
 - Step 1c (label research): all unlabeled tracks have been researched. Remaining gaps are genuinely unresolvable (private edits, anonymous tracks), not just unattempted.

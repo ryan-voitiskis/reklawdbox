@@ -30,6 +30,7 @@ release.
 - The canonical 11-page workflow catalog, 9-entry runtime menu, and 7-step
   recommendation remain distinct and ordered.
 - Internal links and runtime-help URLs resolve in the built site.
+- Downloaded skill ZIPs match the installable checkout directories, and each bundled procedure matches the matching live MCP help response.
 
 The checker is DB-free and does not call providers, read credentials, inspect a
 Rekordbox library, or use the network.
