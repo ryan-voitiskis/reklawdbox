@@ -3546,12 +3546,15 @@ export function validateLibraryHealthContract({
       ],
       [
         'the exact scoped call',
-        /scan_duplicates\(detection_level="exact", path_prefix="\/confirmed\/scope", limit=50\)/,
+        /scan_duplicates\(detection_level="exact", path_prefix="\/confirmed\/scope\/", limit=50\)/,
       ],
       ['exact pagination', /offset=page\.next_offset[\s\S]*page\.has_more/],
       ['the repeated rehash warning', /rehashes on every request/i],
       ['the restart-at-zero warning', /restart at offset zero/i],
-      ['the zero-limit terminal warning', /zero limit is a terminal no-op/i],
+      [
+        'the zero-limit terminal warning',
+        /zero limit returns an empty terminal page/i,
+      ],
     ]
   ) {
     requireLibraryHealthSop(sopDocument, label, pattern, exact)

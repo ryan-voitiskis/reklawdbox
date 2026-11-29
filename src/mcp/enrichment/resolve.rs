@@ -36,10 +36,7 @@ pub(in crate::mcp) fn apply_offset_limit(
     tracks.into_iter().skip(offset).take(limit).collect()
 }
 
-fn required_nullable_offset_schema(generator: &mut schemars::SchemaGenerator) -> schemars::Schema {
-    <Option<usize> as schemars::JsonSchema>::json_schema(generator)
-}
-
+use crate::domain::pagination::required_nullable_offset_schema;
 /// Public continuation metadata for bounded work selectors.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, schemars::JsonSchema)]
 pub(in crate::mcp) struct BatchPage {
@@ -51,42 +48,6 @@ pub(in crate::mcp) struct BatchPage {
     #[schemars(required, schema_with = "required_nullable_offset_schema")]
     pub(in crate::mcp) next_offset: Option<usize>,
     pub(in crate::mcp) has_more: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, schemars::JsonSchema)]
-pub(in crate::mcp) struct OffsetPage {
-    pub(in crate::mcp) total: usize,
-    pub(in crate::mcp) returned: usize,
-    pub(in crate::mcp) offset: usize,
-    #[schemars(required, schema_with = "required_nullable_offset_schema")]
-    pub(in crate::mcp) next_offset: Option<usize>,
-    pub(in crate::mcp) has_more: bool,
-}
-
-pub(in crate::mcp) fn offset_page_bounds(
-    total: usize,
-    offset: usize,
-    page_size: usize,
-) -> (std::ops::Range<usize>, OffsetPage) {
-    let start = offset.min(total);
-    let returned = if page_size == 0 {
-        0
-    } else {
-        page_size.min(total - start)
-    };
-    let end = start + returned;
-    let has_more = page_size > 0 && offset.saturating_add(returned) < total;
-    let next_offset = has_more.then_some(offset.saturating_add(returned));
-    (
-        start..end,
-        OffsetPage {
-            total,
-            returned,
-            offset,
-            next_offset,
-            has_more,
-        },
-    )
 }
 
 #[derive(Debug)]

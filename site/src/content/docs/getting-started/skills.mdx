@@ -1,0 +1,23 @@
+---
+title: Workflow skills
+description: Give a local agent or desktop chat the instructions for a Rekordbox workflow.
+---
+
+A skill teaches your agent how to carry out a DJ task. To run checks on your collection, the agent also needs access to the Reklawdbox CLI on your computer or a connected local Reklawdbox MCP server. You can ask for a plan before connecting either one.
+
+## Choose a skill
+
+| Skill | Use it for |
+| --- | --- |
+| [Download Library Health](/skills/reklawdbox-library-health.zip) | Check missing and unimported files, playlist coverage, and duplicates. |
+
+## Install and try it
+
+- **Codex running locally** — Extract the ZIP into `~/.agents/skills/`, or into `.agents/skills/` in the project where you use Codex. The result should be a directory named after the skill with `SKILL.md` immediately inside. Start a fresh session in that project.
+- **Claude Code running locally** — Extract the ZIP into `~/.claude/skills/`, or into your project’s `.claude/skills/`. Start a fresh session.
+- **Claude desktop chat or Cowork** — Upload the ZIP using the app’s skill manager and enable it. For local collection operations, [connect the Reklawdbox server](/getting-started/). A remote shell runs on a different computer from your music.
+- **Other chat environments** — Check whether your mode offers custom skill uploads and a route to local tools. If the agent can only plan, run the printed CLI command on your computer and share its JSON summary.
+
+Try “Plan a quick health check of my Rekordbox collection. I haven’t chosen my folders yet.” The answer should describe four quick checks and reserve exact file hashing for a separate request. To run the checks yourself, start with `reklawdbox health roots`.
+
+If your installed binary lacks `health`, the skill can use the existing MCP health tools. Check available commands with `reklawdbox --help`. To update a skill, replace its directory or re-upload the new ZIP.

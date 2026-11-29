@@ -27,6 +27,7 @@ CLI commands load env vars from `.mcp.json` automatically — same config as the
 |---------|-------------|
 | `analyze` | Batch audio analysis |
 | `backup` | Manage Rekordbox library backups |
+| `health` | Inspect library health and duplicates |
 | `hydrate` | Batch enrichment and audio analysis |
 | `read-tags` | Read native audio-file metadata |
 | `write-tags` | Write native audio-file metadata |
@@ -40,6 +41,22 @@ CLI commands load env vars from `.mcp.json` automatically — same config as the
 {/* doc-contract:cli command=root surface=none */}
 
 ---
+
+## `health`
+
+{/* doc-contract:cli command=health surface=none */}
+
+`reklawdbox health roots` reports the track count and music folders from the library database.
+Choose a folder using its absolute path as recorded by Rekordbox, or pass `--all` for every discovered folder.
+
+```bash
+reklawdbox health quick --root "/Volumes/Music/DJ"
+reklawdbox health exact --root "/Volumes/Music/DJ" --limit 10 --offset 0
+```
+
+Quick reports broken links, orphan files, tracks outside playlists, and metadata-duplicate groups.
+Exact reads candidate files to find byte-identical groups. Both print JSON. Use `--limit` to change the number of examples (default 10, maximum 200).
+For duplicates, `page.total` counts all groups. Each exact page rehashes the scope. Review scan or hash errors alongside totals. Exact counts unavailable files and links resolving outside the chosen folders in `unavailable_count`. Broken links include paths the process cannot access.
 
 ## `backup`
 

@@ -16,7 +16,7 @@ pub(crate) mod xml;
 
 #[cfg(test)]
 pub(crate) use connection::{REKORDBOX_SQLCIPHER_KEY, open_test, resolve_db_path_from};
-pub(crate) use connection::{open, resolve_db_path};
+pub(crate) use connection::{open, resolve_db_path, resolve_effective_db_path};
 #[cfg(test)]
 pub(crate) use health::find_metadata_duplicates;
 pub(crate) use health::{
@@ -31,13 +31,13 @@ pub(crate) use playlists::{
 };
 pub(crate) use tracks::{
     SAMPLER_PATH_FRAGMENT, SearchParams, content_roots, get_library_stats, get_track,
-    get_tracks_by_exact_genre, get_tracks_by_ids, search_tracks, search_tracks_unbounded,
-    validate_iso_date,
+    get_tracks_by_exact_genre, get_tracks_by_ids, is_sampler_path, search_tracks,
+    search_tracks_unbounded, validate_iso_date,
 };
 #[cfg(test)]
 pub(crate) use tracks::{
-    TRACK_SELECT, decode_rating_stars, escape_like, get_library_stats_filtered, is_sampler_path,
-    next_day, row_to_track,
+    TRACK_SELECT, decode_rating_stars, escape_like, get_library_stats_filtered, next_day,
+    row_to_track,
 };
 
 #[cfg(test)]

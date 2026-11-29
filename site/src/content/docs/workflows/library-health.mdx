@@ -11,6 +11,8 @@ import WorkflowQuickStart from '../../../components/WorkflowQuickStart.astro'
 The first-session prompt proved the connection and summarized Rekordbox.
 Library Health compares that collection with the files and playlists around it.
 
+Install the [Library Health skill](/getting-started/skills/) to start this workflow by describing what you want in chat. You can also run the [health commands](/cli/#health) in a terminal.
+
 ## Start here
 
 <WorkflowQuickStart id="library-health" />
@@ -46,7 +48,7 @@ Give me a short summary with counts and a few useful examples. Do not run the sl
 
 ### Exact duplicate check
 
-**Optional · Slower:** this reads and hashes every audio file in the confirmed
+**Optional · Slower:** this checks library file sizes and hashes files with matching sizes in the confirmed
 scope, so it can take a while. Choose the folder scope before you copy it.
 
 {/* <!-- doc-contract:library-health-prompt mode=exact start --> */}

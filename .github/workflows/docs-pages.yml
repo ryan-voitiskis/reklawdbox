@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "skills/**"
+      - "scripts/package-skills.py"
       - "src/domain/**"
       - "src/application/**"
       - "src/adapters/**"
@@ -26,6 +28,8 @@ on:
   pull_request:
     paths:
       - "site/**"
+      - "skills/**"
+      - "scripts/package-skills.py"
       - "src/domain/**"
       - "src/application/**"
       - "src/adapters/**"
@@ -89,6 +93,9 @@ jobs:
       - name: Build docs
         working-directory: site
         run: npm run build
+
+      - name: Verify downloadable skills
+        run: python3 scripts/package-skills.py --check site/dist/skills
 
       - name: Check live documentation contracts
         run: node scripts/check-doc-contract.mjs --bin ./target/release/reklawdbox --dist ./site/dist

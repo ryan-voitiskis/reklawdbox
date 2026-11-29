@@ -9,7 +9,7 @@
 
 ## Prerequisites
 
-- reklawdbox MCP server connected
+- A local Reklawdbox CLI or a connected Reklawdbox MCP server. For standalone commands, see the [CLI reference](/cli/#health).
 - Read access to every music folder the user wants to inspect
 - No external tools required — all scanning is built in
 
@@ -25,22 +25,22 @@ read_library
 
 Show the discovered `content_roots` and `total_tracks`. Ask whether the user wants to check all discovered roots or one root, and wait for the answer before any filesystem scan. If a discovered music folder is missing, ask the user to correct or narrow the scope.
 
-For all confirmed roots, omit `path_prefix`. For one confirmed root, pass that folder as `path_prefix` in every scoped call below.
+For all confirmed roots, omit `path_prefix`. For one confirmed root, pass that folder with a trailing slash as `path_prefix` in every scoped call below.
 
 ### 2. Scan for broken links
 
 ```
-scan_broken_links(path_prefix="/confirmed/scope", limit=200)
+scan_broken_links(path_prefix="/confirmed/scope/", suggest_relocations=false, limit=200)
 ```
 
-Checks database tracks for files missing on disk. `suggest_relocations` defaults to true and reports suggestions when a matching filename exists elsewhere in the content roots.
+Checks whether database file paths are accessible. A broken link may be missing or unreadable. Quick check leaves relocation suggestions off so the scan stays within the chosen folders. A separately requested relocation search can inspect all content roots.
 
 **If broken links are found:** Review suggested relocations. File moves must be done manually in Rekordbox (Preferences > Advanced > Database Management > Relocate) or by correcting the directory structure.
 
 ### 3. Scan for orphan files
 
 ```
-scan_orphan_files(path_prefix="/confirmed/scope", limit=200)
+scan_orphan_files(path_prefix="/confirmed/scope/", limit=200)
 ```
 
 Finds audio files on disk that are not imported into Rekordbox and groups results by directory.
@@ -50,7 +50,7 @@ Finds audio files on disk that are not imported into Rekordbox and groups result
 ### 4. Check playlist coverage
 
 ```
-scan_playlist_coverage(path_prefix="/confirmed/scope", limit=200)
+scan_playlist_coverage(path_prefix="/confirmed/scope/", limit=200)
 ```
 
 Finds tracks not assigned to any playlist. It also accepts the shared search filters (`genre`, `artist`, `bpm_min`, `bpm_max`, `has_label`, and others) when the user asks for a narrower subset.
@@ -60,7 +60,7 @@ Finds tracks not assigned to any playlist. It also accepts the shared search fil
 ### 5. Find likely metadata duplicates
 
 ```
-scan_duplicates(detection_level="metadata", path_prefix="/confirmed/scope", limit=50)
+scan_duplicates(detection_level="metadata", path_prefix="/confirmed/scope/", limit=50)
 ```
 
 Groups tracks by matching artist and title. Each group includes a `suggested_keep` recommendation based on audio quality (bitrate > sample rate > play count > rating), but this is only a review clue.
@@ -75,17 +75,17 @@ Do not run exact duplicate hashing during Quick check, even when the user asked 
 
 ## Exact duplicate check (optional)
 
-This follow-up hashes audio files and reports only byte-identical groups. It can take materially longer than Quick check.
+This follow-up hashes audio files and reports only byte-identical groups. Report `unavailable_count` when a file is unavailable or resolves outside the selected folders. It can take materially longer than Quick check.
 
 Confirm the folder scope again. Explain that exact mode rehashes on every request, so a large scope can take a while. Receive explicit approval immediately before this call:
 
 ```
-scan_duplicates(detection_level="exact", path_prefix="/confirmed/scope", limit=50)
+scan_duplicates(detection_level="exact", path_prefix="/confirmed/scope/", limit=50)
 ```
 
-For all confirmed music folders, omit `path_prefix`; for one folder, use the exact confirmed root. Do not guess or broaden the scope.
+For all confirmed music folders, omit `path_prefix`; for one folder, use the exact confirmed root with a trailing slash. Do not guess or broaden the scope.
 
-Traverse results with `offset=page.next_offset` while `page.has_more` is true. Exact mode rehashes on every request, so do not modify files or the Rekordbox scope during traversal. If either changes, restart at offset zero. A zero limit is a terminal no-op, not a traversal cursor.
+Traverse results with `offset=page.next_offset` while `page.has_more` is true. Exact mode rehashes on every request, so do not modify files or the Rekordbox scope during traversal. If either changes, restart at offset zero. A zero limit returns an empty terminal page. Exact mode still computes the total and can read candidate files.
 
 Show duplicate groups and explain why `suggested_keep` appears safer, while making clear that identical bytes do not prove which path the user wants to retain. The user decides, and no deletion occurs in this workflow.
 

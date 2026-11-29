@@ -12,5 +12,5 @@ pub(super) use handlers::{
 };
 #[cfg(test)]
 pub(in crate::mcp) use handlers::{handle_setup_essentia_with, setup_essentia_payload};
-pub(super) use scan::{resolve_file_path, scan_audio_directory};
+pub(super) use scan::resolve_file_path;
 pub(super) use transport::{AnalyzeAudioBatchParams, AnalyzeTrackAudioParams, CacheCoverageParams};
