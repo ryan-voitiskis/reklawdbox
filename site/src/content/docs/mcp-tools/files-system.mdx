@@ -170,7 +170,7 @@ Scan for tracks with missing audio files on disk. Optionally suggests relocated 
 
 ### `scan_orphan_files`
 
-Find audio files on disk not imported into Rekordbox. Compares filesystem contents against the database for each content root.
+Find audio files on disk not imported into Rekordbox. Compares filesystem contents against the database for each content root. Counts exclude factory sampler paths. Case and Unicode aliases that resolve to an imported file count as imported.
 
 {/* doc-contract:mcp tool=scan_orphan_files schema=/ requiredness=global */}
 
@@ -224,7 +224,8 @@ Detect duplicate tracks by metadata (artist+title) or exact file hash (SHA-256).
 | `total_duplicate_tracks` | integer | **yes** | Duplicate tracks in the returned page only |
 | `duplicate_groups` | array | **yes** | Duplicate groups returned by this page |
 | `page` | object | **yes** | Duplicate-group continuation metadata |
-| `hash_errors_count` | integer | | Files that could not be hashed in exact mode |
+| `unavailable_count` | integer | | Files skipped before hashing because their paths are unavailable, resolve outside the selected folders, or do not name regular files |
+| `hash_errors_count` | integer | | Candidate files that could not be read while hashing in exact mode |
 
 {/* /doc-contract:mcp-output */}
 

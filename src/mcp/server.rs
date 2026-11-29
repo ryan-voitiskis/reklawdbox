@@ -105,7 +105,7 @@ impl ReklawdboxServer {
                 .db_path
                 .clone()
                 .or_else(db::resolve_db_path);
-            resolve_effective_db_path(configured.as_deref())
+            db::resolve_effective_db_path(configured.as_deref())
         }) {
             Ok(path) => Ok(path.clone()),
             Err(message) => Err(mcp_internal_error(message)),
@@ -787,59 +787,6 @@ impl ReklawdboxServer {
     ) -> Result<CallToolResult, McpError> {
         handle_scan_duplicates(self, params.0).await
     }
-}
-
-fn resolve_effective_db_path(configured: Option<&str>) -> Result<PathBuf, String> {
-    let path = configured.map(PathBuf::from).ok_or_else(|| {
-        "Rekordbox database not found. Set REKORDBOX_DB_PATH to a direct master.db file."
-            .to_string()
-    })?;
-    let metadata = std::fs::symlink_metadata(&path).map_err(|error| {
-        format!(
-            "Rekordbox database path {} is unavailable: {error}",
-            path.display()
-        )
-    })?;
-    if metadata.file_type().is_symlink() {
-        return Err(format!(
-            "Rekordbox database path {} must be a direct regular file; symlinks are not supported",
-            path.display()
-        ));
-    }
-    if !metadata.is_file() {
-        return Err(format!(
-            "Rekordbox database path {} must be a regular file named master.db",
-            path.display()
-        ));
-    }
-    if path.file_name() != Some(std::ffi::OsStr::new("master.db")) {
-        return Err(format!(
-            "Rekordbox database path {} must name master.db",
-            path.display()
-        ));
-    }
-
-    let canonical = path.canonicalize().map_err(|error| {
-        format!(
-            "Failed to canonicalize Rekordbox database path {}: {error}",
-            path.display()
-        )
-    })?;
-    let canonical_metadata = std::fs::symlink_metadata(&canonical).map_err(|error| {
-        format!(
-            "Canonical Rekordbox database path {} is unavailable: {error}",
-            canonical.display()
-        )
-    })?;
-    if !canonical_metadata.is_file()
-        || canonical.file_name() != Some(std::ffi::OsStr::new("master.db"))
-    {
-        return Err(format!(
-            "Canonical Rekordbox database path {} must be a regular file named master.db",
-            canonical.display()
-        ));
-    }
-    Ok(canonical)
 }
 
 #[tool_handler(router = self.tool_router)]

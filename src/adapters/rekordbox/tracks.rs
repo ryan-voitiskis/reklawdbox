@@ -123,9 +123,10 @@ pub(super) fn sampler_path_like_pattern() -> String {
     format!("%{}%", escape_like(SAMPLER_PATH_FRAGMENT))
 }
 
-#[cfg(test)]
 pub(crate) fn is_sampler_path(path: &str) -> bool {
-    path.contains(SAMPLER_PATH_FRAGMENT)
+    path.as_bytes()
+        .windows(SAMPLER_PATH_FRAGMENT.len())
+        .any(|part| part.eq_ignore_ascii_case(SAMPLER_PATH_FRAGMENT.as_bytes()))
 }
 
 pub fn validate_iso_date(s: &str, field: &str) -> Result<String, String> {
@@ -191,7 +192,7 @@ pub(crate) fn next_day(date: &str) -> String {
     }
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct SearchParams {
     pub query: Option<String>,
     pub artist: Option<String>,

@@ -109,6 +109,7 @@ export default defineConfig({
       ],
       sidebar: [
         { slug: 'getting-started', label: 'Install' },
+        { slug: 'getting-started/skills', label: 'Workflow skills' },
         {
           slug: 'getting-started/first-session',
           label: 'First 10 minutes',

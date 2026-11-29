@@ -6,6 +6,7 @@ mod resolve;
 mod resolve_handlers;
 mod transport;
 
+pub(super) use crate::domain::pagination::{OffsetPage, offset_page_bounds};
 pub(super) use cache::HasScore;
 pub(super) use core::auth_remediation_message;
 pub(super) use discogs_auth::lookup_discogs_remote;
@@ -14,9 +15,8 @@ pub(super) use handlers::{
     handle_lookup_musicbrainz, lookup_bandcamp_remote, lookup_musicbrainz_remote,
 };
 pub(super) use resolve::{
-    BatchPage, OffsetPage, ResolveTracksOpts, apply_offset_limit, describe_resolve_scope,
-    offset_page_bounds, resolve_pending_tracks, resolve_tracks, to_percent,
-    track_has_unknown_genre,
+    BatchPage, ResolveTracksOpts, apply_offset_limit, describe_resolve_scope,
+    resolve_pending_tracks, resolve_tracks, to_percent, track_has_unknown_genre,
 };
 pub(super) use resolve_handlers::{handle_resolve_track_data, handle_resolve_tracks_data};
 

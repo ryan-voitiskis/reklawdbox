@@ -1,5 +1,6 @@
 //! Audit application workflows.
 
+pub(crate) mod health;
 pub(crate) mod resolve;
 pub(crate) mod scan;
 

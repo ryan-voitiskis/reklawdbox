@@ -10,16 +10,85 @@ use super::tracks::{
     sampler_path_like_pattern,
 };
 
+/// Partial prefixes retain Rekordbox's historical LIKE behavior. For a directory,
+/// match literal database spellings and include case/Unicode aliases only when
+/// the filesystem resolves them to the same directory.
+enum HealthPathScope {
+    All,
+    Prefix(String),
+    Directory(Vec<String>),
+}
+
+impl HealthPathScope {
+    fn load(conn: &Connection, prefix: Option<&str>) -> rusqlite::Result<Self> {
+        use unicode_normalization::UnicodeNormalization;
+        let Some(root) = prefix else {
+            return Ok(Self::All);
+        };
+        if !root.ends_with('/') {
+            return Ok(Self::Prefix(root.to_owned()));
+        }
+        let depth = root.bytes().filter(|b| *b == b'/').count();
+        let mut spellings = HashSet::new();
+        let mut stmt = conn.prepare_cached("SELECT FolderPath FROM djmdContent WHERE rb_local_deleted = 0 AND FolderPath IS NOT NULL")?;
+        let mut rows = stmt.query([])?;
+        while let Some(row) = rows.next()? {
+            let raw: String = row.get(0)?;
+            if let Some((end, _)) = raw.match_indices('/').nth(depth - 1) {
+                let candidate = &raw[..=end];
+                if candidate != root && !spellings.contains(candidate) {
+                    spellings.insert(candidate.to_owned());
+                }
+            }
+        }
+        let mut allowed = vec![root.to_owned()];
+        let fold = |path: &str| path.to_lowercase().nfd().collect::<String>();
+        let folded_root = fold(root);
+        let canonical_root = std::sync::LazyLock::new(|| std::fs::canonicalize(root).ok());
+        for candidate in spellings {
+            if fold(&candidate) == folded_root
+                && canonical_root.as_ref().is_some_and(|root| {
+                    std::fs::canonicalize(&candidate).as_ref().ok() == Some(root)
+                })
+            {
+                allowed.push(candidate);
+            }
+        }
+        Ok(Self::Directory(allowed))
+    }
+
+    fn append(&self, sql: &mut String, bind: &mut Vec<Box<dyn rusqlite::types::ToSql>>) {
+        let idx = bind.len() + 1;
+        match self {
+            Self::All => {}
+            Self::Prefix(prefix) => {
+                write!(sql, " AND c.FolderPath LIKE ?{idx} ESCAPE '\\'").unwrap();
+                bind.push(Box::new(format!("{}%", escape_like(prefix))));
+            }
+            Self::Directory(spellings) if spellings.len() == 1 => {
+                write!(sql, " AND instr(c.FolderPath, ?{idx}) = 1").unwrap();
+                bind.push(Box::new(spellings[0].clone()));
+            }
+            Self::Directory(spellings) => {
+                write!(sql, " AND EXISTS (SELECT 1 FROM json_each(?{idx}) WHERE instr(c.FolderPath, value) = 1)").unwrap();
+                bind.push(Box::new(serde_json::json!(spellings).to_string()));
+            }
+        }
+    }
+}
+
 pub fn paths_imported_in_scope(
     conn: &Connection,
     scope: &str,
 ) -> Result<HashSet<String>, rusqlite::Error> {
-    let mut stmt = conn.prepare_cached(
-        "SELECT FolderPath FROM djmdContent \
-         WHERE rb_local_deleted = 0 AND FolderPath LIKE ?1 ESCAPE '\\'",
-    )?;
-    let like_pattern = format!("{}%", escape_like(scope));
-    let rows = stmt.query_map(params![like_pattern], |row| row.get::<_, String>(0))?;
+    let mut sql =
+        String::from("SELECT c.FolderPath FROM djmdContent c WHERE c.rb_local_deleted = 0");
+    let mut bind = Vec::new();
+    HealthPathScope::load(conn, Some(scope))?.append(&mut sql, &mut bind);
+    let mut stmt = conn.prepare_cached(&sql)?;
+    let rows = stmt.query_map(rusqlite::params_from_iter(&bind), |row| {
+        row.get::<_, String>(0)
+    })?;
     let mut set = HashSet::new();
     for row in rows {
         set.insert(row?);
@@ -60,6 +129,9 @@ pub(crate) fn tracks_not_in_any_playlist(
     conn: &Connection,
     search: &SearchParams,
 ) -> Result<PlaylistCoverageResult, rusqlite::Error> {
+    let scope = HealthPathScope::load(conn, search.path_prefix.as_deref())?;
+    let mut filters = search.clone();
+    filters.path_prefix = None;
     let filter_joins = "\
          LEFT JOIN djmdArtist a ON c.ArtistID = a.ID \
          LEFT JOIN djmdAlbum al ON c.AlbumID = al.ID \
@@ -72,7 +144,8 @@ pub(crate) fn tracks_not_in_any_playlist(
     let mut total_sql =
         format!("SELECT COUNT(*) FROM djmdContent c {filter_joins} WHERE c.rb_local_deleted = 0");
     let mut total_bind: Vec<Box<dyn rusqlite::types::ToSql>> = vec![];
-    apply_search_filters(&mut total_sql, search, &mut total_bind);
+    apply_search_filters(&mut total_sql, &filters, &mut total_bind);
+    scope.append(&mut total_sql, &mut total_bind);
     let total_params: Vec<&dyn rusqlite::types::ToSql> =
         total_bind.iter().map(std::convert::AsRef::as_ref).collect();
     let total_tracks: i64 =
@@ -84,7 +157,8 @@ pub(crate) fn tracks_not_in_any_playlist(
          AND NOT EXISTS (SELECT 1 FROM djmdSongPlaylist sp WHERE sp.ContentID = c.ID)"
     );
     let mut uncov_bind: Vec<Box<dyn rusqlite::types::ToSql>> = vec![];
-    apply_search_filters(&mut uncov_sql, search, &mut uncov_bind);
+    apply_search_filters(&mut uncov_sql, &filters, &mut uncov_bind);
+    scope.append(&mut uncov_sql, &mut uncov_bind);
     let uncov_params: Vec<&dyn rusqlite::types::ToSql> =
         uncov_bind.iter().map(std::convert::AsRef::as_ref).collect();
     let uncovered_count: i64 =
@@ -95,7 +169,8 @@ pub(crate) fn tracks_not_in_any_playlist(
          AND NOT EXISTS (SELECT 1 FROM djmdSongPlaylist sp WHERE sp.ContentID = c.ID)"
     );
     let mut track_bind: Vec<Box<dyn rusqlite::types::ToSql>> = vec![];
-    apply_search_filters(&mut sql, search, &mut track_bind);
+    apply_search_filters(&mut sql, &filters, &mut track_bind);
+    scope.append(&mut sql, &mut track_bind);
     sql.push_str(" ORDER BY c.Title");
     let limit = search.limit.unwrap_or(200).min(500);
     write!(sql, " LIMIT {limit}").unwrap();
@@ -148,12 +223,7 @@ pub(crate) fn find_metadata_duplicates_page(
     let mut bind_values: Vec<Box<dyn rusqlite::types::ToSql>> =
         vec![Box::new(sampler_path_like_pattern())];
 
-    if let Some(prefix) = path_prefix {
-        let idx = bind_values.len() + 1;
-        write!(grouped_sql, " AND c.FolderPath LIKE ?{idx} ESCAPE '\\'").unwrap();
-        bind_values.push(Box::new(format!("{}%", escape_like(prefix))));
-    }
-
+    HealthPathScope::load(conn, path_prefix)?.append(&mut grouped_sql, &mut bind_values);
     grouped_sql.push_str(
         " GROUP BY LOWER(TRIM(COALESCE(a.Name, ''))), LOWER(TRIM(COALESCE(c.Title, ''))) \
          HAVING COUNT(*) > 1 AND LOWER(TRIM(COALESCE(c.Title, ''))) != ''",
@@ -217,12 +287,7 @@ pub(crate) fn all_track_paths(
     let mut bind_values: Vec<Box<dyn rusqlite::types::ToSql>> =
         vec![Box::new(sampler_path_like_pattern())];
 
-    if let Some(prefix) = path_prefix {
-        let idx = bind_values.len() + 1;
-        write!(sql, " AND c.FolderPath LIKE ?{idx} ESCAPE '\\'").unwrap();
-        bind_values.push(Box::new(format!("{}%", escape_like(prefix))));
-    }
-
+    HealthPathScope::load(conn, path_prefix)?.append(&mut sql, &mut bind_values);
     sql.push_str(" ORDER BY c.FolderPath");
 
     let mut stmt = conn.prepare(&sql)?;

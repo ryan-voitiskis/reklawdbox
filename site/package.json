@@ -4,6 +4,9 @@
   "type": "module",
   "version": "0.0.1",
   "scripts": {
+    "prestart": "python3 ../scripts/package-skills.py",
+    "predev": "python3 ../scripts/package-skills.py",
+    "prebuild": "python3 ../scripts/package-skills.py",
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",

@@ -3,7 +3,9 @@
 mod analyze;
 mod backup;
 pub(crate) mod command;
+mod health;
 mod hydrate;
+mod library;
 mod mcp_config;
 mod presentation;
 pub(crate) mod runtime;
