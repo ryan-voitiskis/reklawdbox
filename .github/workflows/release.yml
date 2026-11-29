@@ -4,6 +4,16 @@ on:
   push:
     tags:
       - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to publish (for example v0.34.0)
+        required: true
+        type: string
+
+concurrency:
+  group: publish-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -11,10 +21,27 @@ permissions:
 jobs:
   release:
     name: Build & Release
-    runs-on: macos-14 # ARM64
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+    runs-on: macos-15 # ARM64
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
-      - name: Checkout repository
+      - name: Validate release tag
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+
+      - name: Checkout release tag
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          fetch-depth: 0
+
+      - name: Check manual recovery against main
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          version=$(git show origin/main:Cargo.toml | sed -n 's/^version = "\([^"]*\)"$/\1/p' | head -1)
+          test "$RELEASE_TAG" = "v$version"
 
       - name: Set up Rust toolchain
         uses: dtolnay/rust-toolchain@efa25f7f19611383d5b0ccf2d1c8914531636bf9 # master
@@ -49,15 +76,14 @@ jobs:
 
       - name: Smoke release binary
         run: |
-          target/aarch64-apple-darwin/release/reklawdbox --version
+          test "$(target/aarch64-apple-darwin/release/reklawdbox --version)" = "reklawdbox ${RELEASE_TAG#v}"
           target/aarch64-apple-darwin/release/reklawdbox --help
           node scripts/mcp-smoke.mjs --bin target/aarch64-apple-darwin/release/reklawdbox --skip-db --timeout-ms 60000
 
       - name: Package tarball
         id: package
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          ARCHIVE="reklawdbox-${TAG}-aarch64-apple-darwin.tar.gz"
+          ARCHIVE="reklawdbox-${RELEASE_TAG}-aarch64-apple-darwin.tar.gz"
           STAGING="staging"
 
           mkdir "$STAGING"
@@ -78,6 +104,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@153bb8e04406b158c6c84fc1615b65b24149a1fe # v2.6.1
         with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          overwrite_files: false
           files: ${{ steps.package.outputs.archive }}
           generate_release_notes: true
           body: |
@@ -95,10 +123,13 @@ jobs:
       - name: Update Homebrew formula
         env:
           TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+          SHA256: ${{ steps.package.outputs.sha256 }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          VERSION="${TAG#v}"
-          SHA256="${{ steps.package.outputs.sha256 }}"
+          VERSION="${RELEASE_TAG#v}"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" \
+            --jq '.assets[] | (.name + " " + .digest)' | grep -Fx "$ARCHIVE sha256:$SHA256"
 
           git clone "https://x-access-token:${TAP_TOKEN}@github.com/ryan-voitiskis/homebrew-reklawdbox.git" tap
           cd tap
