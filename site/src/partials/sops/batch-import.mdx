@@ -21,6 +21,8 @@
 
 For an inspection, read the selected files and report what you found. Before the first tag write, run `write_file_tags` with the exact proposed writes and `dry_run=true`. Show the changes and confirm the files covered by the request. Artwork embedding writes immediately: show the chosen image and targets, copy each original audio file to a separate backup directory or make a working copy and leave the download untouched. Verify each copy is byte-identical to its original before editing. Apply the approved changes to the working files, reread tags before deriving filenames, and check embedded artwork before the final move. The write examples below assume that review is complete.
 
+Directory-wide extraction, archiving and renaming below assume the whole batch was selected. For a single album or track in a shared folder, operate only on its selected paths.
+
 ## Phase 1: Assessment
 
 ### Step 1: Discover library structure
@@ -110,7 +112,7 @@ ls -la "/path/to/batch/Album Directory/"
 Read tags for all files:
 
 ```
-read_file_tags(directory="/path/to/batch/Album Directory/")
+read_file_tags(directory="/path/to/batch/Album Directory/", include_cover_art=true)
 ```
 
 Note: current filename pattern, which tags are present, whether cover art exists.
@@ -290,7 +292,7 @@ For the MCP call, substitute that same selected directory's literal path;
 MCP arguments do not expand shell variables:
 
 ```
-read_file_tags(directory="/path/to/the-selected-target-directory/")
+read_file_tags(directory="/path/to/the-selected-target-directory/", include_cover_art=true)
 ```
 
 Confirm: files in correct location, `NN Artist - Title.ext` format, all tags present, VA has label subdirectory, cover art embedded.
@@ -370,7 +372,7 @@ Only fall back to "note for user to source manually" when neither Bandcamp nor D
 
 ### Step 4: Move loose tracks
 
-Use the loose track destination established in Phase 1 Step 1.
+Use the loose track destination established in Phase 1 Step 1. Move the selected WAV’s cover image to that same directory if present, and verify both files at the destination.
 
 ```sh
 mkdir -p "/path/to/loose-dir/batch-name"

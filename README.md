@@ -36,8 +36,7 @@ You can use it to:
 
 - macOS 15 or newer on Apple Silicon (M1 or later) for managed Essentia setup
 - Rekordbox 7.x with at least one collection imported
-- An MCP host for conversational use: Claude Code, Claude Desktop, the ChatGPT
-  desktop app, Codex CLI, or the Codex IDE extension
+- For MCP workflows, a host with the local Reklawdbox server connected
 - CPython 3.14 for `reklawdbox setup` and creating or refreshing Essentia evidence
 
 Python is not required for the built-in Stratum analysis or a manual MCP
@@ -48,8 +47,9 @@ configuration without Essentia.
 ```bash
 brew tap ryan-voitiskis/reklawdbox
 brew install reklawdbox
-reklawdbox setup
 ```
+
+For Library Health and Cues, [download the corresponding skill](https://reklawdbox.com/getting-started/skills/) for a local agent. Try `reklawdbox health roots` to list music folders recorded in your Rekordbox library. For MCP workflows and managed Essentia, run `reklawdbox setup`.
 
 With no valid expert override, `setup` installs and validates the managed
 Essentia analysis backend at the stable path
