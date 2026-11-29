@@ -27,8 +27,7 @@ cache_coverage(has_label=false)
 ```
 
 `cache_coverage` reports scoped Stratum, Essentia, and Discogs entries. For
-Discogs, use `searched_percent` to find unattempted work and `has_result` to
-understand usable matches. Searched includes legitimate no-matches; errors
+Discogs, `searched_percent` is the share of selected tracks already searched. For example, 75 means three quarters have been searched and one quarter remains. Use `has_result` for matches. Searched includes legitimate no-matches; errors
 count as neither searched nor matched and remain retryable. Essentia is useful
 evidence but not a prerequisite for metadata backfill.
 
