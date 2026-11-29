@@ -52,6 +52,8 @@ run_mcp_smoke() {
 docs_contract_changed() {
   changed_since_base \
     site \
+    skills \
+    scripts/package-skills.py \
     src/domain \
     src/application \
     src/adapters \

@@ -42,6 +42,8 @@ it. Never point a private test at the live database or mutate source audio.
 
 ## Area-specific checks
 
+The installable workflow folders live in `skills/`. Edit workflow procedures in `site/src/partials/sops/`, then run `python3 scripts/package-skills.py --sync` to refresh the generated skill references. Edit each skill's `SKILL.md` for discovery and host-specific instructions. The docs build verifies local skill folders and builds the downloadable ZIPs. The contract gate compares their references with the release binary’s MCP help.
+
 For documentation-site or public tool/CLI contract changes:
 
 ```bash

@@ -12,6 +12,10 @@
 - **Pause only where marked.** This workflow has exactly two pause points: conflict-resolution prompts (where user input is needed) and the final export confirmation. Everything else — including the transition from backfill to research — is automatic. Do not stop, summarize, or ask for direction at unmarked transitions.
 - **Albums are best-effort.** `backfill_albums` fills empty albums from file tags, folder paths, and enrichment caches. Unlike labels and years, album gaps do not require exhaustive research — fill what the tools and a light web search can find. Empty album is valid for singles, loose tracks, and DJ edits. Album names where the value equals the track title or artist name are noise and are skipped automatically.
 
+### Collection or selected tracks
+
+The three backfill tools operate on the collection. For a read-only assessment use `dry_run=true` and leave `auto_enrich` off. For a particular album, playlist, or folder, skip all collection-wide backfill calls, including dry runs. Resolve the requested tracks to IDs, gather evidence for those IDs and show a proposal. Stage approved fields only for those IDs with `update_tracks`. Reserve collection-wide backfill for a collection-wide request.
+
 ## Prerequisites
 
 Check the reported baseline for unlabeled tracks:

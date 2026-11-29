@@ -78,9 +78,8 @@ host:
 - **Claude Code:** start it from `~/Music`, then run `/mcp` or start a new
   conversation.
 - **Claude Desktop:** quit and reopen the app.
-- **OpenAI clients:** the ChatGPT desktop app, Codex CLI, and Codex IDE
-  extension share MCP configuration. Add the server once in the ChatGPT desktop
-  app under **Settings → MCP servers**, or from Codex CLI:
+- **Local Codex sessions** (including Codex in the ChatGPT desktop app): configure
+  the Reklawdbox MCP server in Codex settings or run:
 
   ```bash
   codex mcp add reklawdbox -- /opt/homebrew/bin/reklawdbox
@@ -122,6 +121,8 @@ or choose a goal below.
 | Add or check genre tags                | [Genre Classification](https://reklawdbox.com/workflows/genre-classification/) | Staged metadata, then XML                 |
 | Build a set, crate, or full-night plan | [Set Building](https://reklawdbox.com/workflows/set-building/)                 | Read-only analysis; optional playlist XML |
 | Plan a gig, dig, or practice session   | [DJ Prompts](https://reklawdbox.com/workflows/dj-prompts/)                     | Read-only planning                        |
+
+Install a [workflow skill](https://reklawdbox.com/getting-started/skills/) to start from a DJ task in a fresh agent session. Library Health and Cues run locally with the Rust CLI or through a connected MCP server. The other skills include the matching procedures for file work, staging or playlist preparation.
 
 For release-embedded, step-by-step SOPs, ask your agent to call `help()` without
 a topic. The public workflow catalog also includes composite and planning

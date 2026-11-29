@@ -6,6 +6,8 @@
 - **XML export only.** No direct DB writes. All changes flow through `update_tracks` → `preview_changes` → `write_xml`.
 - **Per-track reasoning is mandatory for low/insufficient confidence.** Do not skip or batch-approve these tracks. Delegate to subagents if the volume is large.
 
+For a selected playlist or track list, carry the same `playlist_id` or explicit `track_ids` through each analysis, enrichment, classification or audit call and every page. Translate other supported selectors into track IDs when an operation needs them. Before any staging, verify that the affected IDs belong to the requested selection.
+
 ## Prerequisites
 
 ```
@@ -54,15 +56,13 @@ classification offset is separate from batch hydration `page.next_offset`.
 
 ## Steps
 
-### 1. Normalize aliases
+### 1. Review aliases
 
 ```
-suggest_normalizations(stage_aliases=true)
+suggest_normalizations()
 ```
 
-This auto-stages all non-debatable alias mappings (e.g. `Hip-Hop` → `Hip Hop`, `DnB` → `Drum & Bass`) and returns grouped results showing each mapping and its track count.
-
-Review the staged aliases. If any are debatable, unstage them with `clear_changes(track_ids=[...])` and ask the user. Store overrides for Step 2.
+The preview and its `stage_aliases` option cover the entire collection. For a selected folder or playlist, use the scoped track IDs and stage only individually approved genre changes with `update_tracks`. A collection-wide alias request can use `suggest_normalizations(stage_aliases=true)` after the DJ reviews and approves the proposed aliases. When undoing a genre edit, restrict `clear_changes` to those track IDs and the genre field.
 
 **Unknown genres** (non-canonical, no alias mapping) will be classified in Step 2 using the `has_unknown_genre` filter.
 

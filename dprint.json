@@ -22,6 +22,7 @@
     "**/package-lock.json",
     "**/broker/src/branding.ts",
     "site/vendor/**",
+    "skills/**/references/**",
     "docs/**"
   ],
   "plugins": [

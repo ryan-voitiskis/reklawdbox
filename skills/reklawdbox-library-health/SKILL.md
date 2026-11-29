@@ -13,3 +13,5 @@ For a check on the DJ’s computer, use the installed Rust CLI. If the session h
 4. For a deeper check, explain that exact mode reads candidate files and rehashes on each request. Get approval for the scope and the hashing before invoking `reklawdbox health exact --root "/chosen/folder"` or `--all` (MCP `scan_duplicates` with `detection_level="exact"`). To show more groups, pass the returned `page.next_offset` as `--offset` (MCP `offset`). Report any read errors. A routine quick check ends at step 3.
 
 Keep the workflow offline and read-only. File moves, playlist edits, deletions and XML exports are separate user decisions.
+
+For individual MCP scan parameters, duplicate pagination and recovery, consult [Library Health](references/library-health.md).

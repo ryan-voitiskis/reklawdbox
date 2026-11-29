@@ -4468,6 +4468,8 @@ async function readExistingArtifacts(root, relativeFiles) {
 
 const REQUIRED_CI_DOC_PATHS = [
   'site/**',
+  'skills/**',
+  'scripts/package-skills.py',
   'src/domain/**',
   'src/application/**',
   'src/adapters/**',
@@ -4490,6 +4492,8 @@ const REQUIRED_CI_DOC_PATHS = [
 
 const REQUIRED_RELEASE_DOC_PATHS = [
   'site',
+  'skills',
+  'scripts/package-skills.py',
   'src/domain',
   'src/application',
   'src/adapters',
@@ -4860,6 +4864,23 @@ async function main() {
   })
 
   const distRoot = path.resolve(root, options.dist)
+  check(() => {
+    const references = Object.fromEntries(
+      runtimeWorkflows.map((workflow, index) => [
+        workflow.id,
+        topicPayloads[index].payload.sop,
+      ]),
+    )
+    const verification = spawnSync('python3', [
+      path.join(root, 'scripts/package-skills.py'),
+      '--check',
+      path.join(distRoot, 'skills'),
+      '--runtime',
+    ], { input: JSON.stringify(references), encoding: 'utf8' })
+    if (verification.error || verification.status !== 0) {
+      throw new Error(verification.error?.message ?? verification.stderr.trim())
+    }
+  })
   const distFiles = await listFiles(distRoot)
   const builtPaths = new Set(distFiles)
   const firstSessionBuiltPath = 'getting-started/first-session/index.html'

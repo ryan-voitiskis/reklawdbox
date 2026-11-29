@@ -94,9 +94,6 @@ jobs:
         working-directory: site
         run: npm run build
 
-      - name: Verify downloadable skills
-        run: python3 scripts/package-skills.py --check site/dist/skills
-
       - name: Check live documentation contracts
         run: node scripts/check-doc-contract.mjs --bin ./target/release/reklawdbox --dist ./site/dist
 

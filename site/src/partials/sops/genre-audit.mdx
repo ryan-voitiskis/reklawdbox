@@ -5,6 +5,8 @@
 - **Cache-first.** Audit runs from cached data. If cache is empty for a track, it is flagged as insufficient evidence — do not trigger enrichment mid-audit.
 - **XML export only.** No direct DB writes. All changes flow through `update_tracks` → `preview_changes` → `write_xml`.
 
+For a selected playlist or track list, carry the same `playlist_id` or explicit `track_ids` through each analysis, enrichment, classification or audit call and every page. Translate other supported selectors into track IDs when an operation needs them. Before any staging, verify that the affected IDs belong to the requested selection.
+
 ## Prerequisites
 
 ```
@@ -46,7 +48,7 @@ the remaining work. Explicit `--stratum-only` CLI analysis remains supported
 but cannot produce Full classification readiness by itself. Retry actual
 errors, but do not require a Discogs match for a legitimately searched release.
 
-**Recommended:** run `suggest_normalizations()` and stage alias fixes before auditing. This ensures the audit compares against canonical genre names, not aliases that inflate conflict counts.
+Review known aliases before interpreting conflicts. `suggest_normalizations()` describes the entire collection. For a playlist or folder, stage approved corrections only for IDs in that scope. Collection-wide alias staging requires approval for that scope.
 
 ## Steps
 

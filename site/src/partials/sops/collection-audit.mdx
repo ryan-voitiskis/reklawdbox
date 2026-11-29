@@ -18,7 +18,7 @@
 
 **Default: full collection.** Use the `content_roots` from `read_library` as the scan scope.
 
-If the user specified a narrower scope in their prompt (an artist, directory, or subset), use that instead.
+For a selected directory use that scope throughout. For a playlist, artist or selected tracks, resolve the exact file paths. If other music shares their directories, inspect the selected paths with `read_file_tags`. A directory-wide `audit_state` scan would include those other files. Keep optional structural scans within the selected scope.
 
 **Always skip `GENRE_SET`** — genre issues are handled by the Genre Classification and Genre Audit workflows.
 

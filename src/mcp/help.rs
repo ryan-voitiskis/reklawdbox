@@ -202,7 +202,7 @@ fn expand_playlist_import_steps(sop: &str) -> Result<String, McpError> {
     let without_import = sop.replacen(&import_line, "", 1);
     Ok(without_import.replacen(
         XML_PLAYLIST_IMPORT_COMPONENT_TAG,
-        SOP_XML_PLAYLIST_IMPORT_STEPS,
+        SOP_XML_PLAYLIST_IMPORT_STEPS.trim_end_matches('\n'),
         1,
     ))
 }
