@@ -528,14 +528,14 @@ where
     let mut terminal_workers = 0usize;
     let mut completed = Vec::with_capacity(scheduled);
     let mut join_failures = Vec::new();
-    for index in 0..scheduled {
+    for slot in &mut tasks.handles {
         let result = {
-            let (_, handle) = tasks.handles[index]
+            let (_, handle) = slot
                 .as_mut()
                 .expect("scheduled hydration worker handle should exist");
             handle.await
         };
-        let (identity, _) = tasks.handles[index]
+        let (identity, _) = slot
             .take()
             .expect("joined hydration worker handle should exist");
         match result {

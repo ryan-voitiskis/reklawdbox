@@ -260,10 +260,35 @@ The encrypted `master.db` contains **34 tables**. All IDs are `VARCHAR(255)` str
 |--------|------|-------|
 | `ContentID` | VARCHAR(255) FK | Track reference |
 | `InMsec` | Integer | Cue position in milliseconds |
-| `OutMsec` | Integer | Loop end in milliseconds |
-| `Kind` | Integer | 0=memory cue/fade, 3=load point, 4=loop; hot cues use 1-8 as their number |
+| `OutMsec` | Integer | Loop end in milliseconds. NULL, -1 and 4294967295 mean no recorded end |
+| `Kind` | Integer | 0 = memory point or loop, 4 with a recorded end = memory loop, 1–3 = hot slots A–C, 5–17 = hot slots D–P |
 | `Color` | Integer | Color (-1 = no color) |
 | `Comment` | VARCHAR(255) | Cue label |
+
+A Rekordbox 7.2.20 export paired kind 4 rows with memory loops (XML `Type="4"`, `Num="-1"`). A [16-pad control experiment](https://github.com/shadowroommusic/rekordbox-serato-bridge/blob/main/docs/internals.md#rekordbox-cue-model-measured-2026-09-14-16-control-cues--xml-export-cross-check) independently maps the hot slots.
+
+#### Editing a memory cue through Rekordbox
+
+On macOS with Rekordbox 7.2.20, a synthetic track had two named memory cues, one
+with a blue marker. Editing the blue cue's comment in the Export-mode MEMORY
+panel changed only `Comment` and `updated_at` on its database row. Its ID,
+position and color survived a normal quit and relaunch. Every column on the
+sibling row matched its original value. This test covered an existing memory
+point with a unique timestamp.
+
+For a native edit, resolve the cue ID in the read-only database first. Match
+the loaded track, timestamp and old comment to one visible row. The row's
+Accessibility text area has the help text `Add comments to the memory cue (loop)`.
+Opening it can hide the surrounding deck from the accessibility tree. Capture
+the row bounds first, then check the focused editor and its old value before
+entering text. A search result or a screen coordinate alone cannot identify a cue.
+
+For batch work, persist the intended cue ID before interacting with Rekordbox.
+After each track, compare the saved rows with the preview, including every
+protected cue and active track identity. On interruption, read the database
+before retrying so a click already saved by Rekordbox is counted once. Screen
+recognition can help locate a search result when the track list is absent from
+the accessibility tree. Recheck the loaded deck before editing.
 
 ### Other Tables
 
