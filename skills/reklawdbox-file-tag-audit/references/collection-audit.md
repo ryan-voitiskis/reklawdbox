@@ -22,6 +22,10 @@ For a selected directory use that scope throughout. For a playlist, artist or se
 
 **Always skip `GENRE_SET`** — genre issues are handled by the Genre Classification and Genre Audit workflows.
 
+### Selected files in shared folders
+
+Report the exact paths inspected, read errors, findings and proposed corrections. Use the issue categories below to describe filename and tag inconsistencies. The directory ledger and its issue IDs do not apply to this branch. For approved tag corrections, preview only those writes with `dry_run=true`, apply them, and reread each changed file. Hand off only successfully changed imported tracks for Reload Tag and report unresolved items. Finish here for selected-file audits.
+
 ### 0b. (Optional) Structural health scans
 
 Before the tag audit, consider running these scans for structural library issues:

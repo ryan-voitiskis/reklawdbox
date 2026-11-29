@@ -50,7 +50,11 @@ def packages(sync=False):
             files[relative] = source
         included = {p.relative_to(entry.parent).as_posix() for p in (entry.parent / "references").glob("*.md")}
         if included != set(files) - {"SKILL.md"}:
-            raise ValueError(f"Unexpected reference in {entry.parent}")
+            obsolete = included - set(files)
+            if not sync:
+                raise ValueError(f"Unexpected references in {entry.parent}: {sorted(obsolete)}. Run with --sync")
+            for name_to_remove in obsolete:
+                (entry.parent / name_to_remove).unlink()
         result = BytesIO()
         with ZipFile(result, "w") as archive:
             for path, contents in files.items():
@@ -72,7 +76,11 @@ def main():
     options = parser.parse_args()
     if options.runtime and not options.check:
         parser.error("--runtime requires --check")
-    expected = dict(packages(options.sync))
+    runtime = json.load(sys.stdin) if options.runtime else None
+    try:
+        expected = dict(packages(options.sync))
+    except (ValueError, OSError) as error:
+        parser.exit(1, f"{error}\n")
     if options.check:
         built = {p.name: p.read_bytes() for p in options.check.glob("reklawdbox-*.zip")}
         if expected != built:
@@ -84,7 +92,7 @@ def main():
                     for member in archive.namelist():
                         if "/references/" in member:
                             procedures[Path(member).stem] = archive.read(member).decode("utf-8")
-            if procedures != json.load(sys.stdin):
+            if procedures != runtime:
                 parser.exit(1, "Packaged workflow references differ from the live MCP procedures.\n")
         return
     options.output.mkdir(parents=True, exist_ok=True)

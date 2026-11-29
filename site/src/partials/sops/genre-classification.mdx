@@ -6,7 +6,11 @@
 - **XML export only.** No direct DB writes. All changes flow through `update_tracks` → `preview_changes` → `write_xml`.
 - **Per-track reasoning is mandatory for low/insufficient confidence.** Do not skip or batch-approve these tracks. Delegate to subagents if the volume is large.
 
-For a selected playlist or track list, carry the same `playlist_id` or explicit `track_ids` through each analysis, enrichment, classification or audit call and every page. Translate other supported selectors into track IDs when an operation needs them. Before any staging, verify that the affected IDs belong to the requested selection.
+### Classifying untagged tracks in a selection
+
+First list the selected tracks and read their current genres. Build an explicit list of only the IDs with an empty genre. Playlist and explicit-ID selectors take precedence over search filters, so combining a playlist with `has_genre=false` alone can still select tagged tracks. If the ID list is empty, report that the selection is already tagged and stop.
+
+Carry only those eligible IDs through cache checks, enrichment and analysis. Call `classify_tracks` with those IDs and omit `auto_stage` to get proposals. Review them with the DJ and use `update_tracks` only for approved IDs. Existing genres belong in Genre Audit. The collection-wide alias and confidence-based staging examples below apply only to the collection workflow.
 
 ## Prerequisites
 
@@ -62,7 +66,7 @@ classification offset is separate from batch hydration `page.next_offset`.
 suggest_normalizations()
 ```
 
-The preview and its `stage_aliases` option cover the entire collection. For a selected folder or playlist, use the scoped track IDs and stage only individually approved genre changes with `update_tracks`. A collection-wide alias request can use `suggest_normalizations(stage_aliases=true)` after the DJ reviews and approves the proposed aliases. When undoing a genre edit, restrict `clear_changes` to those track IDs and the genre field.
+The preview and its `stage_aliases` option cover the entire collection. For a selected folder or playlist, use the scoped track IDs and stage only individually approved genre changes with `update_tracks`. A collection-wide alias request can use `suggest_normalizations(stage_aliases=true)` after the DJ reviews and approves the proposed aliases. When undoing a genre edit, restrict `clear_changes` to those track IDs and the genre field. Keep any user-approved alias exceptions for the later `genre_overrides` parameter; omit it if there are none.
 
 **Unknown genres** (non-canonical, no alias mapping) will be classified in Step 2 using the `has_unknown_genre` filter.
 

@@ -796,7 +796,7 @@ impl ServerHandler for ReklawdboxServer {
             "Rekordbox library management server. Read-only DB access, staged XML export.\n\
                  \n\
                  Use the matching installed Reklawdbox skill for workflow steps. If none is available, \
-                 call help() for the workflow menu or help(topic) for the full procedure.\n\
+                 call help() for the workflow menu or help(topic) for the full procedure. If the installed skill and available tools differ, use the running server's help(topic) for its version.\n\
                  A planning request needs no library access. Use read_library when the user asks to inspect their collection.\n\
                  \n\
                  Auth-pending errors require human confirmation: if a lookup tool returns an \

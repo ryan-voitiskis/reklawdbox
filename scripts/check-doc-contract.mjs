@@ -4878,7 +4878,10 @@ async function main() {
       '--runtime',
     ], { input: JSON.stringify(references), encoding: 'utf8' })
     if (verification.error || verification.status !== 0) {
-      throw new Error(verification.error?.message ?? verification.stderr.trim())
+      throw new Error(
+        verification.stderr?.trim() || verification.error?.message
+          || `Skill verification exited ${verification.status}`,
+      )
     }
   })
   const distFiles = await listFiles(distRoot)

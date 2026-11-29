@@ -14,7 +14,9 @@
 
 ### Collection or selected tracks
 
-The three backfill tools operate on the collection. For a read-only assessment use `dry_run=true` and leave `auto_enrich` off. For a particular album, playlist, or folder, skip all collection-wide backfill calls, including dry runs. Resolve the requested tracks to IDs, gather evidence for those IDs and show a proposal. Stage approved fields only for those IDs with `update_tracks`. Reserve collection-wide backfill for a collection-wide request.
+The three backfill tools operate on the collection. For a read-only assessment use `dry_run=true` and leave `auto_enrich` off. For a particular album, playlist, or folder, skip all collection-wide backfill calls, including dry runs. Resolve the requested tracks to IDs, gather evidence for those IDs and show a proposal. Stage approved fields only for those IDs with `update_tracks`. For optional cache checks and approved provider lookups, pass only those selected IDs to `cache_coverage` and `enrich_tracks`. Skip the collection-wide hydration and research examples below. Show the scoped proposal, then preview the full staged set before any export. If earlier work left a label-research gate in the session, explain it before proceeding; a scoped request alone does not authorize bypassing it.
+
+The remaining bulk procedure applies to an explicitly collection-wide request.
 
 ## Prerequisites
 
