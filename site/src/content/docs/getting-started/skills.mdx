@@ -11,14 +11,24 @@ A skill teaches your agent how to carry out a DJ task. To run checks on your col
 | --- | --- |
 | [Download Library Health](/skills/reklawdbox-library-health.zip) | Check missing and unimported files, playlist coverage, and duplicates. |
 | [Download Cues](/skills/reklawdbox-cues.zip) | Inspect cues, preview exact-label memory points, and verify a manual edit. |
+| [Download Intake](/skills/reklawdbox-download-intake.zip) | Prepare downloaded tracks or albums for import. |
+| [Download File and Tag Audit](/skills/reklawdbox-file-tag-audit.zip) | Inspect file naming, embedded tags and artwork. |
+| [Download Metadata Backfill](/skills/reklawdbox-metadata-backfill.zip) | Fill missing labels, years and albums. |
+| [Download Genres](/skills/reklawdbox-genres.zip) | Classify untagged tracks or review existing genres. |
+| [Download Set Preparation](/skills/reklawdbox-set-preparation.zip) | Build an ordered set, a flexible crate or a chapter plan. |
+
+Library Health and Cues run end to end through either the local CLI or MCP. Intake and File and Tag Audit can inspect individual audio files with the CLI. The full audit, enrichment, staging and playlist workflows use a connected MCP session. Keep that session open while reviewing staged changes and exporting XML.
 
 ## Install and try it
 
-- **Codex running locally** — Extract the ZIP into `~/.agents/skills/`, or into `.agents/skills/` in the project where you use Codex. The result should be a directory named after the skill with `SKILL.md` immediately inside. Start a fresh session in that project.
-- **Claude Code running locally** — Extract the ZIP into `~/.claude/skills/`, or into your project’s `.claude/skills/`. Start a fresh session.
+The ZIP and the corresponding directory in the repository’s `skills/` folder contain the same `SKILL.md` and local references. You can copy either extracted directory directly into a local agent’s skills folder.
+
+- **Codex running locally** — Extract the ZIP into `~/.agents/skills/`, or into `.agents/skills/` in the project where you use Codex. The result should be a directory named after the skill with `SKILL.md` immediately inside. Start a fresh session in that project. [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
+- **Claude Code running locally** — Extract the ZIP into `~/.claude/skills/`, or into your project’s `.claude/skills/`. Start a fresh session. [Claude Code skills](https://code.claude.com/docs/en/skills)
 - **Claude desktop chat or Cowork** — Upload the ZIP using the app’s skill manager and enable it. For local collection operations, [connect the Reklawdbox server](/getting-started/). A remote shell runs on a different computer from your music.
+- **ChatGPT desktop** — A local Codex session uses the Codex installation above. In an eligible ChatGPT workspace, use **Skills → Add → Upload from your computer**. Check which local tools the conversation can reach before asking it to scan music. Workspace skills and local installations have separate access controls. [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)
 - **Other chat environments** — Check whether your mode offers custom skill uploads and a route to local tools. If the agent can only plan, run the printed CLI command on your computer and share its JSON summary.
 
 Try “Plan a quick health check of my Rekordbox collection. I haven’t chosen my folders yet.” The answer should describe four quick checks and reserve exact file hashing for a separate request. To run the checks yourself, start with `reklawdbox health roots`.
 
-If your installed binary lacks `health`, the skill can use the existing MCP health tools. Check available commands with `reklawdbox --help`. To update a skill, replace its directory or re-upload the new ZIP.
+If your installed binary lacks `health`, the skill can use the existing MCP health tools. Check available commands with `reklawdbox --help`. If a skill and your installed version disagree, the connected server’s `help(topic)` describes its release. Cue verification requires a version that exposes the cue tools. To update a skill, replace its directory or re-upload the new ZIP.

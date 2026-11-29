@@ -12,6 +12,12 @@
 - **Pause only where marked.** This workflow has exactly two pause points: conflict-resolution prompts (where user input is needed) and the final export confirmation. Everything else — including the transition from backfill to research — is automatic. Do not stop, summarize, or ask for direction at unmarked transitions.
 - **Albums are best-effort.** `backfill_albums` fills empty albums from file tags, folder paths, and enrichment caches. Unlike labels and years, album gaps do not require exhaustive research — fill what the tools and a light web search can find. Empty album is valid for singles, loose tracks, and DJ edits. Album names where the value equals the track title or artist name are noise and are skipped automatically.
 
+### Collection or selected tracks
+
+The three backfill tools operate on the collection. For a read-only assessment use `dry_run=true` and leave `auto_enrich` off. For a particular album, playlist, or folder, skip all collection-wide backfill calls, including dry runs. Resolve the requested tracks to IDs, gather evidence for those IDs and show a proposal. Stage approved fields only for those IDs with `update_tracks`. For optional cache checks and approved provider lookups, pass only those selected IDs to `cache_coverage` and `enrich_tracks`. Skip the collection-wide hydration and research examples below. Show the scoped proposal, then preview the full staged set before any export. If earlier work left a label-research gate in the session, explain it before proceeding; a scoped request alone does not authorize bypassing it.
+
+The remaining bulk procedure applies to an explicitly collection-wide request.
+
 ## Prerequisites
 
 Check the reported baseline for unlabeled tracks:
@@ -21,8 +27,7 @@ cache_coverage(has_label=false)
 ```
 
 `cache_coverage` reports scoped Stratum, Essentia, and Discogs entries. For
-Discogs, use `searched_percent` to find unattempted work and `has_result` to
-understand usable matches. Searched includes legitimate no-matches; errors
+Discogs, `searched_percent` is the share of selected tracks already searched. For example, 75 means three quarters have been searched and one quarter remains. Use `has_result` for matches. Searched includes legitimate no-matches; errors
 count as neither searched nor matched and remain retryable. Essentia is useful
 evidence but not a prerequisite for metadata backfill.
 
@@ -348,7 +353,7 @@ The agent may optionally web-research remaining gaps, but this is not required. 
 
 ### 4. Export
 
-**Pre-export gate (enforced by tool).** `write_xml` checks whether `backfill_labels` reported unlabeled tracks. If so, it returns an error unless `skip_label_gate=true` is passed.
+**Pre-export gate (enforced by tool).** `write_xml` checks whether an earlier `backfill_labels` in the same server session reported unresolved labels. If so, it returns an error unless `skip_label_gate=true` is passed.
 
 Before calling `write_xml(skip_label_gate=true)`, confirm:
 - Step 1c (label research): all unlabeled tracks have been researched. Remaining gaps are genuinely unresolvable (private edits, anonymous tracks), not just unattempted.

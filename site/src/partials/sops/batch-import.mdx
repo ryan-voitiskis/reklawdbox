@@ -17,6 +17,10 @@
 
 ---
 
+## Before changing a file
+
+For an inspection, read the selected files and report what you found. Before the first tag write, run `write_file_tags` with the exact proposed writes and `dry_run=true`. Show the changes and confirm the files covered by the request. Artwork embedding writes immediately: show the chosen image and targets, copy each original audio file to a separate backup directory or make a working copy and leave the download untouched. Verify each copy is byte-identical to its original before editing. Apply the approved changes to the working files, reread tags before deriving filenames, and check embedded artwork before the final move. The write examples below assume that review is complete.
+
 ## Phase 1: Assessment
 
 ### Step 1: Discover library structure
@@ -297,23 +301,9 @@ Confirm: files in correct location, `NN Artist - Title.ext` format, all tags pre
 
 For audio files at the root of the batch directory.
 
-### Step 1: Clean filenames
+### Step 1: Read and verify tags
 
-Strip store-generated `(Original)`, `(Original Mix)`, and `(Original Version)` suffixes. Keep other parenthetical info (`(Remix)`, `(Edit)`, `(Original Club Mix)`, etc.):
-
-```sh
-cd "/path/to/batch"
-find . -maxdepth 1 -type f \( -name "* (Original Mix).*" -o -name "* (Original Version).*" -o -name "* (Original).*" \) -print0 | while IFS= read -r -d '' f; do
-    new_name="$(echo "$f" | sed -E 's/ \(Original( (Mix|Version))?\)//')"
-    mv -n "$f" "$new_name"
-done
-```
-
-Expected format: `Artist Name - Track Title.ext`. If unparseable, ask user.
-
-### Step 2: Read/write tags
-
-For each loose track, read existing tags:
+Use each file’s actual incoming path throughout this step, including any store-generated suffix. Read existing tags:
 
 ```
 read_file_tags(paths=["/path/to/batch/Artist - Title.wav"])
@@ -329,6 +319,22 @@ write_file_tags(writes=[{
   tags: {artist: "Artist Name", title: "Track Title", album: "Release Name", publisher: "Label Name", year: "YEAR"}
 }])
 ```
+
+Reread the written tags and confirm the artist and title before deriving the destination name.
+
+### Step 2: Clean filenames
+
+After verifying the tags, strip store-generated `(Original)`, `(Original Mix)`, and `(Original Version)` suffixes. Keep other parenthetical info (`(Remix)`, `(Edit)`, `(Original Club Mix)`, etc.):
+
+```sh
+cd "/path/to/batch"
+find . -maxdepth 1 -type f \( -name "* (Original Mix).*" -o -name "* (Original Version).*" -o -name "* (Original).*" \) -print0 | while IFS= read -r -d '' f; do
+    new_name="$(echo "$f" | sed -E 's/ \(Original( (Mix|Version))?\)//')"
+    mv -n "$f" "$new_name"
+done
+```
+
+Expected format: `Artist Name - Track Title.ext`. If unparseable, ask user.
 
 ### Step 3: Embed cover art
 
