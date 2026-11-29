@@ -1,6 +1,26 @@
 use crate::adapters::rekordbox::cues::RemovalInventory;
 use serde::Serialize;
 
+pub(crate) fn parse_comment(value: &str) -> Result<String, &'static str> {
+    if value.trim().is_empty() {
+        Err("Provide a nonblank exact memory point comment")
+    } else {
+        Ok(value.to_owned())
+    }
+}
+
+pub(crate) fn parse_fingerprint(value: &str) -> Result<String, &'static str> {
+    if value.len() == 64
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
+        Ok(value.to_owned())
+    } else {
+        Err("Expected the lowercase SHA-256 fingerprint from preview_cue_removal")
+    }
+}
+
 #[derive(Serialize)]
 pub(crate) struct RemovalPreview {
     matched_memory_points: usize,
@@ -22,7 +42,7 @@ pub(crate) fn preview(inventory: RemovalInventory) -> RemovalPreview {
 
 #[derive(Serialize)]
 pub(crate) struct RemovalVerification {
-    verified: bool,
+    pub(crate) verified: bool,
     remaining_memory_points: usize,
     protected_library_matches: bool,
     protected_cue_rows: usize,

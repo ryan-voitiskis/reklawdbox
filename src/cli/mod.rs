@@ -3,6 +3,7 @@
 mod analyze;
 mod backup;
 pub(crate) mod command;
+mod cues;
 mod health;
 mod hydrate;
 mod library;
