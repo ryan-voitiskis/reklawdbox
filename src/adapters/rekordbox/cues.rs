@@ -16,8 +16,8 @@ fn memory_point_predicate() -> String {
 
 #[derive(Serialize)]
 pub(crate) struct CuePage {
-    total_cues: u64,
-    total_tracks: u64,
+    total_cues: i64,
+    total_tracks: i64,
     cues: Vec<Cue>,
 }
 
@@ -140,7 +140,7 @@ pub(crate) fn removal_inventory(
         q.ContentID, q.* {ACTIVE_CUES} ORDER BY q.ContentID,q.ID");
     let mut stmt = tx.prepare(&sql)?;
     let columns = stmt.column_count();
-    for name in &stmt.column_names()[2..] {
+    for name in stmt.column_names().skip(2) {
         hash_value(&mut hash, ValueRef::Text(name.as_bytes()));
     }
     let mut rows = stmt.query(params![comment, track])?;

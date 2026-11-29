@@ -1,7 +1,7 @@
 use std::sync::MutexGuard;
 
 use rmcp::ErrorData as McpError;
-use rmcp::model::{CallToolResult, Content};
+use rmcp::model::{CallToolResult, ContentBlock};
 use rusqlite::Connection;
 
 use crate::adapters::rekordbox as db;
@@ -56,7 +56,7 @@ pub(in crate::mcp) fn handle_get_track(
     let track = db::get_track(&conn, &params.track_id).map_err(db_error)?;
     match track {
         Some(t) => ok_json(&t),
-        None => Ok(CallToolResult::success(vec![Content::text(format!(
+        None => Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "Track '{}' not found",
             params.track_id
         ))])),

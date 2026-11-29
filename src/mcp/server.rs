@@ -1,10 +1,11 @@
+use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use rmcp::handler::server::tool::ToolRouter;
 use rmcp::handler::server::wrapper::Parameters;
-use rmcp::model::{CallToolResult, ServerCapabilities, ServerInfo};
+use rmcp::model::{CallToolResult, ProtocolVersion, ServerCapabilities, ServerConfig};
 use rmcp::{ErrorData as McpError, ServerHandler, tool, tool_handler, tool_router};
 use rusqlite::Connection;
 
@@ -419,7 +420,6 @@ impl ReklawdboxServer {
     #[tool(
         description = "Auto-fill empty labels from enrichment caches using Discogs > MusicBrainz > Bandcamp precedence. Stages non-conflicting labels; pages conflicts with conflict_offset and conflict_page. Set auto_enrich=true to fetch missing MusicBrainz and Bandcamp keys before backfilling; provider counts report successful matches. Use dry_run=true and auto_enrich=false for later conflict pages. Use preview_changes then write_xml to export.",
         output_schema = rmcp::handler::server::tool::schema_for_output::<BackfillLabelsOutput>()
-            .expect("backfill_labels output schema should be valid")
     )]
     pub(super) async fn backfill_labels(
         &self,
@@ -488,7 +488,6 @@ impl ReklawdboxServer {
     #[tool(
         description = "Batch enrich pending tracks via Discogs/Bandcamp. Cached candidates do not consume max_tracks; continue with page.next_offset while page.has_more. Keep providers, skip_cached, and force_refresh fixed during traversal, or restart at offset 0. Results are cached.",
         output_schema = rmcp::handler::server::tool::schema_for_output::<EnrichTracksOutput>()
-            .expect("enrich_tracks output schema should be valid")
     )]
     pub(super) async fn enrich_tracks(
         &self,
@@ -510,7 +509,6 @@ impl ReklawdboxServer {
     #[tool(
         description = "Batch analyze pending audio files with stratum-dsp and Essentia (when installed). Current cached candidates do not consume max_tracks; continue with page.next_offset while page.has_more. If skip_cached or Essentia availability changes, restart at offset 0. Results are cached.",
         output_schema = rmcp::handler::server::tool::schema_for_output::<AnalyzeAudioBatchOutput>()
-            .expect("analyze_audio_batch output schema should be valid")
     )]
     pub(super) async fn analyze_audio_batch(
         &self,
@@ -779,7 +777,6 @@ impl ReklawdboxServer {
     #[tool(
         description = "Detect duplicate tracks by metadata (artist+title) or exact file hash (SHA-256). Groups are stably pageable with offset and page.next_offset; each includes a suggested_keep recommendation based on audio quality.",
         output_schema = rmcp::handler::server::tool::schema_for_output::<ScanDuplicatesOutput>()
-            .expect("scan_duplicates output schema should be valid")
     )]
     pub(super) async fn scan_duplicates(
         &self,
@@ -791,8 +788,12 @@ impl ReklawdboxServer {
 
 #[tool_handler(router = self.tool_router)]
 impl ServerHandler for ReklawdboxServer {
-    fn get_info(&self) -> ServerInfo {
-        ServerInfo::new(ServerCapabilities::builder().enable_tools().build()).with_instructions(
+    fn supported_protocol_versions(&self) -> Cow<'static, [ProtocolVersion]> {
+        Cow::Borrowed(ProtocolVersion::known_up_to(&ProtocolVersion::V_2025_11_25))
+    }
+
+    fn get_info(&self) -> ServerConfig {
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().build()).with_instructions(
             "Rekordbox library management server. Read-only DB access, staged XML export.\n\
                  \n\
                  Use the matching installed Reklawdbox skill for workflow steps. If none is available, \

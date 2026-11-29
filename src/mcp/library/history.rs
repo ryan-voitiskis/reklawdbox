@@ -1,7 +1,7 @@
 use std::sync::MutexGuard;
 
 use rmcp::ErrorData as McpError;
-use rmcp::model::{CallToolResult, Content};
+use rmcp::model::{CallToolResult, ContentBlock};
 use rusqlite::Connection;
 
 use crate::adapters::rekordbox as db;
@@ -27,7 +27,7 @@ pub(in crate::mcp) fn handle_get_session_tracks(
 ) -> Result<CallToolResult, McpError> {
     let tracks = db::get_session_tracks(&conn, &params.session_id).map_err(db_error)?;
     if tracks.is_empty() {
-        return Ok(CallToolResult::success(vec![Content::text(format!(
+        return Ok(CallToolResult::success(vec![ContentBlock::text(format!(
             "Session '{}' not found or has no tracks",
             params.session_id
         ))]));
