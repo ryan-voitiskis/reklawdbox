@@ -1,0 +1,98 @@
+name: Verify tagged macOS package
+
+on:
+  push:
+    branches:
+      - codex/verify-0.34.0-runner
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check v0.34.0 on Apple Silicon
+    runs-on: macos-15
+    env:
+      RELEASE_TAG: v0.34.0
+    steps:
+      - name: Validate release tag
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+
+      - name: Checkout release tag
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          fetch-depth: 0
+
+      - name: Check manual recovery against main
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          version=$(git show origin/main:Cargo.toml | sed -n 's/^version = "\([^"]*\)"$/\1/p' | head -1)
+          test "$RELEASE_TAG" = "v$version"
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@efa25f7f19611383d5b0ccf2d1c8914531636bf9 # master
+        with:
+          toolchain: stable
+          components: clippy, rustfmt
+          targets: aarch64-apple-darwin
+
+      - name: Set up Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: 22
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@23869a5bd66c73db3c0ac40331f3206eb23791dc # v2.9.1
+
+      - name: Check formatting
+        run: |
+          npm exec --yes dprint@0.49.1 -- check
+          cargo fmt --check
+
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run tests
+        run: |
+          cargo test -p reklawdbox --no-fail-fast
+          cargo test -p stratum-dsp --no-fail-fast
+
+      - name: Build release binary
+        run: cargo build --release --target aarch64-apple-darwin
+
+      - name: Smoke release binary
+        run: |
+          test "$(target/aarch64-apple-darwin/release/reklawdbox --version)" = "reklawdbox ${RELEASE_TAG#v}"
+          target/aarch64-apple-darwin/release/reklawdbox --help
+          node scripts/mcp-smoke.mjs --bin target/aarch64-apple-darwin/release/reklawdbox --skip-db --timeout-ms 60000
+
+      - name: Package tarball
+        id: package
+        run: |
+          ARCHIVE="reklawdbox-${RELEASE_TAG}-aarch64-apple-darwin.tar.gz"
+          STAGING="staging"
+
+          mkdir "$STAGING"
+          cp target/aarch64-apple-darwin/release/reklawdbox "$STAGING/"
+          cp LICENSE "$STAGING/"
+
+          tar -czf "$ARCHIVE" -C "$STAGING" .
+
+          SHA256=$(shasum -a 256 "$ARCHIVE" | awk '{print $1}')
+          echo "archive=$ARCHIVE" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+
+          echo "### Release checksums" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "SHA256($ARCHIVE) = $SHA256" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Retain verified archive
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: verified-release-archive
+          path: ${{ steps.package.outputs.archive }}
+          if-no-files-found: error
+          retention-days: 7
