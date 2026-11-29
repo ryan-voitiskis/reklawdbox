@@ -2,7 +2,7 @@ use std::path::PathBuf;
 use std::sync::MutexGuard;
 
 use rmcp::ErrorData as McpError;
-use rmcp::model::{CallToolResult, Content};
+use rmcp::model::{CallToolResult, ContentBlock};
 use rusqlite::Connection;
 
 use crate::adapters::rekordbox::xml;
@@ -73,17 +73,17 @@ pub(in crate::mcp) fn handle_preview_changes(
     .map_err(db_error)?;
     let diffs = match outcome {
         metadata_export::PreviewWorkflowOutcome::NoChangesStaged => {
-            return Ok(CallToolResult::success(vec![Content::text(
+            return Ok(CallToolResult::success(vec![ContentBlock::text(
                 "No changes staged.",
             )]));
         }
         metadata_export::PreviewWorkflowOutcome::NoMatchingChanges => {
-            return Ok(CallToolResult::success(vec![Content::text(
+            return Ok(CallToolResult::success(vec![ContentBlock::text(
                 "No staged changes for the specified track IDs.",
             )]));
         }
         metadata_export::PreviewWorkflowOutcome::NoDifferences => {
-            return Ok(CallToolResult::success(vec![Content::text(
+            return Ok(CallToolResult::success(vec![ContentBlock::text(
                 "Changes staged but no fields actually differ from current values.",
             )]));
         }
@@ -98,7 +98,7 @@ pub(in crate::mcp) fn handle_preview_changes(
                 .map_err(|error| mcp_internal_error(error.to_string()))?
         }
     };
-    Ok(CallToolResult::success(vec![Content::text(json)]))
+    Ok(CallToolResult::success(vec![ContentBlock::text(json)]))
 }
 
 pub(in crate::mcp) async fn handle_write_xml(

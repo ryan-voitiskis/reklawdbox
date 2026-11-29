@@ -1,5 +1,5 @@
 use rmcp::ErrorData as McpError;
-use rmcp::model::{CallToolResult, Content};
+use rmcp::model::{CallToolResult, ContentBlock};
 
 pub(super) fn mcp_internal_error(msg: impl Into<String>) -> McpError {
     McpError::internal_error(msg.into(), None)
@@ -7,7 +7,7 @@ pub(super) fn mcp_internal_error(msg: impl Into<String>) -> McpError {
 
 pub(super) fn ok_json(value: &impl serde::Serialize) -> Result<CallToolResult, McpError> {
     let json = serde_json::to_string(value).map_err(|e| mcp_internal_error(e.to_string()))?;
-    Ok(CallToolResult::success(vec![Content::text(json)]))
+    Ok(CallToolResult::success(vec![ContentBlock::text(json)]))
 }
 
 pub(super) fn ok_structured_json<T>(value: T) -> Result<CallToolResult, McpError>

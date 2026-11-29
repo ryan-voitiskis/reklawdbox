@@ -12,7 +12,7 @@ import { Steps, Tabs, TabItem, Aside, LinkCard } from '@astrojs/starlight/compon
 - **macOS 15 or newer on Apple Silicon** — M1 or later, for managed Essentia setup
 - **Rekordbox 7.x** installed with at least one collection imported
 - **CPython 3.14** for the automatic Essentia setup path
-- **An MCP host:**
+- **For MCP workflows**, a host with the local server connected:
   - Claude Code — configured automatically at the `~/Music` scope;
   - Claude Desktop — configured automatically when its installation is detected;
   - Codex — supported through the manual configuration below.
@@ -42,6 +42,8 @@ import { Steps, Tabs, TabItem, Aside, LinkCard } from '@astrojs/starlight/compon
     ```
   </TabItem>
 </Tabs>
+
+For a local agent, [download the Library Health or Cues skill](/getting-started/skills/). After installing the CLI, try `reklawdbox health roots` to list music folders recorded in your Rekordbox library.
 
 ## Automatic setup
 

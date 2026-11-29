@@ -5,7 +5,7 @@
 - **Cache-first.** Audit runs from cached data. If cache is empty for a track, it is flagged as insufficient evidence — do not trigger enrichment mid-audit.
 - **XML export only.** No direct DB writes. All changes flow through `update_tracks` → `preview_changes` → `write_xml`.
 
-For a selected playlist or track list, carry the same `playlist_id` or explicit `track_ids` through each analysis, enrichment, classification or audit call and every page. Translate other supported selectors into track IDs when an operation needs them. Before any staging, verify that the affected IDs belong to the requested selection.
+For a selected playlist, folder or track list, read its members and keep the IDs whose current genre is nonempty. Stop if none qualify. Use those explicit `track_ids` for coverage, analysis, enrichment and each audit page in the examples below. Stage only DJ-approved changes to those IDs. The `has_genre` examples cover a collection-wide audit.
 
 ## Prerequisites
 

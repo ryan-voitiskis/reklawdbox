@@ -73,7 +73,7 @@ fn verification_detects_protected_row_replacement_unknown_fields_and_track_ident
 #[test]
 fn list_identifies_all_sixteen_hot_slots_and_the_separate_memory_loop_kind() {
     let conn = create_cue_test_db();
-    for (slot, kind) in (1..=3).chain(5..=17).enumerate() {
+    for (slot, kind) in (0_i32..).zip((1..=3).chain(5..=17)) {
         conn.execute(
             "INSERT INTO djmdCue(ID,ContentID,InMsec,Kind,Comment)
              VALUES (?1,'1',?2,?3,'pads')",

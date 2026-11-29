@@ -215,9 +215,14 @@ pub(in crate::mcp) struct AudioBatchResult {
     artist: String,
     stratum_dsp: serde_json::Value,
     stratum_cache_hit: bool,
+    // These fields are optional in the published schema. The server serializes
+    // them as null when Essentia has no result.
+    #[schemars(skip_serializing_if = "Option::is_none")]
     essentia: Option<serde_json::Value>,
+    #[schemars(skip_serializing_if = "Option::is_none")]
     essentia_cache_hit: Option<bool>,
     essentia_available: bool,
+    #[schemars(skip_serializing_if = "Option::is_none")]
     essentia_error: Option<String>,
 }
 

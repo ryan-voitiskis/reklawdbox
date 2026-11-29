@@ -244,7 +244,7 @@ Detect duplicate tracks by metadata (artist+title) or exact file hash (SHA-256).
 Continue with `offset=page.next_offset` while `page.has_more` is true. Exact
 mode rehashes the scope on each request, and both modes assume the library and
 files stay unchanged during traversal. Restart at zero after scope changes.
-`limit=0` is a terminal no-op page.
+`limit=0` returns no groups and ends pagination. Exact mode still computes the total and can read candidate files.
 
 ---
 
