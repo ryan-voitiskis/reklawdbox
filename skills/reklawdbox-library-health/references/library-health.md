@@ -23,9 +23,9 @@ For a generic health-check request, use Quick check. Do not include exact duplic
 read_library
 ```
 
-Show the discovered `content_roots` and `total_tracks`. Ask whether the user wants to check all discovered roots or one root, and wait for the answer before any filesystem scan. If a discovered music folder is missing, ask the user to correct or narrow the scope.
+List the discovered `content_roots`. Report `total_tracks` once for the collection. The response has no per-folder counts. Use the folders the DJ selected. If the scope is still open, ask which folders to check and wait for the answer before scanning files. If a discovered music folder is missing, ask the user to correct or narrow the scope.
 
-For all confirmed roots, omit `path_prefix`. For one confirmed root, pass that folder with a trailing slash as `path_prefix` in every scoped call below.
+For all confirmed roots, omit `path_prefix`. For one folder, pass its absolute path with a trailing slash as `path_prefix` in every scoped call below. For several selected folders, run and report each folder separately.
 
 ### 2. Scan for broken links
 
@@ -33,9 +33,9 @@ For all confirmed roots, omit `path_prefix`. For one confirmed root, pass that f
 scan_broken_links(path_prefix="/confirmed/scope/", suggest_relocations=false, limit=200)
 ```
 
-Checks whether database file paths are accessible. A broken link may be missing or unreadable. Quick check leaves relocation suggestions off so the scan stays within the chosen folders. A separately requested relocation search can inspect all content roots.
+Checks whether the recorded audio paths resolve on disk. Quick check leaves relocation suggestions off so the scan stays within the chosen folders. A separately requested relocation search can inspect all content roots.
 
-**If broken links are found:** Review suggested relocations. File moves must be done manually in Rekordbox (Preferences > Advanced > Database Management > Relocate) or by correcting the directory structure.
+**If broken links are found:** Review the reported paths. File moves must be done manually in Rekordbox (Preferences > Advanced > Database Management > Relocate) or by correcting the directory structure.
 
 ### 3. Scan for orphan files
 
@@ -65,11 +65,11 @@ scan_duplicates(detection_level="metadata", path_prefix="/confirmed/scope/", lim
 
 Groups tracks by matching artist and title. Each group includes a `suggested_keep` recommendation based on audio quality (bitrate > sample rate > play count > rating), but this is only a review clue.
 
-Record the page, then continue with `offset=page.next_offset` while `page.has_more` is true. `group_count` and `total_duplicate_tracks` describe the returned page; `page.total` is the full group count for the selected scope.
+Use the first page for representative examples. When the DJ asks for more groups, continue with `offset=page.next_offset` while `page.has_more` is true. `group_count` and `total_duplicate_tracks` describe the returned page; `page.total` is the full group count for the selected scope.
 
 ### 6. Summarize
 
-Report counts first: broken links, orphan files, tracks outside playlists, and likely metadata-duplicate groups. Follow with a small number of representative examples, the confirmed scope, and relevant limitations such as unreadable folders, capped result pages, or sampler exclusions. Suggest next questions, but ask before any follow-up action.
+Report the four labeled counts first for the confirmed scope: broken links, orphan files, tracks outside playlists, and likely metadata-duplicate groups. A track can appear in several checks, and one duplicate group can contain multiple tracks. Follow with a small number of representative examples, the confirmed scope, and relevant limitations such as unreadable folders, capped result pages, or sampler exclusions. Suggest next questions, but ask before any follow-up action.
 
 Do not run exact duplicate hashing during Quick check, even when the user asked for a “health check” without further qualification.
 
