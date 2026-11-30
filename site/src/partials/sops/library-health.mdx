@@ -23,7 +23,7 @@ For a generic health-check request, use Quick check. Do not include exact duplic
 read_library
 ```
 
-List the discovered `content_roots`. Report `total_tracks` once for the collection. The response has no per-folder counts. Use the folders the DJ selected. If the scope is still open, ask which folders to check and wait for the answer before scanning files. If a discovered music folder is missing, ask the user to correct or narrow the scope.
+List the discovered `content_roots`. Report `total_tracks` once for the collection, excluding factory sampler tracks. The response has no per-folder counts. Use the folders the DJ selected. If the scope is still open, ask which folders to check and wait for the answer before scanning files. If a discovered music folder is missing, ask the user to correct or narrow the scope.
 
 For all confirmed roots, omit `path_prefix`. For one folder, pass its absolute path with a trailing slash as `path_prefix` in every scoped call below. For several selected folders, run and report each folder separately.
 
