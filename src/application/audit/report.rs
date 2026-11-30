@@ -69,7 +69,7 @@ pub(crate) fn inspect(directory: &Path, skip: &HashSet<IssueType>) -> Result<Rep
         files_in_scope: walk.files.len(),
         files_read: walk.files.len() - failed_reads,
         failed_reads,
-        complete: warnings.is_empty(),
+        complete: !walk.had_errors && failed_reads == 0,
         counts_by_type,
         findings,
         warnings,

@@ -12,7 +12,7 @@ fn incomplete_file_report_retains_errors_and_never_creates_a_ledger() {
     fs::write(&corrupt, b"invalid audio bytes").unwrap();
     let state = temp.path().join("no-audit.db");
     let database = temp.path().join("no-library.db");
-    let run = || {
+    let run = |directory: &str| {
         Command::new(env!("CARGO_BIN_EXE_reklawdbox"))
             .env_clear()
             .current_dir(temp.path())
@@ -20,12 +20,12 @@ fn incomplete_file_report_retains_errors_and_never_creates_a_ledger() {
             .env("CRATE_DIG_STORE_PATH", &state)
             .env("REKORDBOX_DB_PATH", &database)
             .arg("audit-files")
-            .arg("test crate")
+            .arg(directory)
             .output()
             .unwrap()
     };
-    let output = run();
-    assert!(!output.status.success());
+    let output = run("test crate");
+    assert_eq!(output.status.code(), Some(1));
     let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["complete"], false);
     assert_eq!(report["files_in_scope"], 1);
@@ -42,11 +42,23 @@ fn incomplete_file_report_retains_errors_and_never_creates_a_ledger() {
     fs::remove_file(corrupt).unwrap();
     #[cfg(unix)]
     std::os::unix::fs::symlink(temp.path(), nested.join("cycle")).unwrap();
-    let output = run();
+    let output = run("test crate");
     assert!(output.status.success());
     let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["complete"], true);
     assert_eq!(report["files_in_scope"], 0);
+    let output = run("missing directory");
+    assert_eq!(output.status.code(), Some(2));
+    let failure: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(failure["complete"], false);
+    assert_eq!(failure["directory"], "missing directory");
+    assert!(
+        failure["error"]
+            .as_str()
+            .unwrap()
+            .contains("missing directory")
+    );
+
     assert!(!state.exists());
     assert!(!database.exists());
 }

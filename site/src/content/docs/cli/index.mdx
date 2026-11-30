@@ -243,8 +243,10 @@ The JSON contains file counts, findings by path, counts by issue type, and any
 read errors. The example omits the informational finding for files that already
 have a genre. A complete inspection exits successfully even when it finds
 issues. If a file or subdirectory cannot be read, the report includes
-`complete: false` and the command exits nonzero. Symbolic links inside the folder
-are skipped. For a playlist whose members share directories with other music,
+`complete: false` and the command exits 1. An invalid directory returns a JSON
+error and exits 2. Paths in the report are absolute, with any aliases in the selected directory resolved.
+The scan skips symbolic links inside the folder and macOS AppleDouble metadata sidecars.
+Check each affected track’s import status in Rekordbox before acting on a rename finding. For a playlist whose members share directories with other music,
 pass its exact files to `read-tags` instead. Add `--cover-art` to that command
 to inspect embedded artwork.
 

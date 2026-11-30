@@ -79,7 +79,24 @@ pub(crate) fn enforce_trailing_slash(scope: &str) -> String {
 pub(super) struct WalkResult {
     pub(super) files: Vec<std::path::PathBuf>,
     pub(super) warnings: Vec<String>,
-    had_errors: bool,
+    pub(super) had_errors: bool,
+}
+
+// Sidecar names on non-native filesystems can end with the audio extension.
+// Check the AppleDouble signature so similarly named real audio still gets audited.
+fn is_appledouble_sidecar(path: &Path) -> bool {
+    use std::io::Read;
+    if !path
+        .file_name()
+        .is_some_and(|name| name.as_encoded_bytes().starts_with(b"._"))
+    {
+        return false;
+    }
+    let mut magic = [0; 4];
+    std::fs::File::open(path)
+        .and_then(|mut f| f.read_exact(&mut magic))
+        .is_ok()
+        && magic == [0x00, 0x05, 0x16, 0x07]
 }
 
 pub(super) fn walk_audio_files(scope: &Path) -> Result<WalkResult, String> {
@@ -140,7 +157,7 @@ pub(super) fn walk_audio_files(scope: &Path) -> Result<WalkResult, String> {
                 .extension()
                 .and_then(|e| e.to_str())
                 .is_some_and(|e| AUDIO_EXTENSIONS.contains(&e.to_lowercase().as_str()));
-            if is_audio {
+            if is_audio && !is_appledouble_sidecar(&path) {
                 files.push(path);
             }
         }
@@ -550,6 +567,21 @@ mod tests {
     fn open_scan_test_store(dir: &tempfile::TempDir) -> Connection {
         let db_path = dir.path().join("internal.sqlite3");
         state::open(db_path.to_str().unwrap()).unwrap()
+    }
+
+    #[test]
+    fn walk_skips_appledouble_sidecars_but_keeps_real_audio_with_the_prefix() {
+        let temp = tempfile::tempdir().unwrap();
+        let audio = temp.path().join("._music.wav");
+        write_minimal_pcm_wav(&audio);
+        std::fs::write(
+            temp.path().join("._metadata.wav"),
+            [0, 5, 22, 7, 0, 2, 0, 0],
+        )
+        .unwrap();
+        let walk = walk_audio_files(temp.path()).unwrap();
+        assert_eq!(walk.files, [audio]);
+        assert!(!walk.had_errors);
     }
 
     #[test]
