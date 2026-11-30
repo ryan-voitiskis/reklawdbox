@@ -7,6 +7,10 @@
 - **Never delete audio files.** Renaming and tag editing only.
 - **WAV dual-tag rule.** `write_file_tags` handles this automatically.
 
+## One-time folder report
+
+For a read-only report on a selected directory, run `reklawdbox audit-files "/chosen/folder" --skip-issue-type GENRE_SET` when available in local CLI help. Review the findings and warnings. A partial scan returns its results with `complete: false` and exits nonzero. This route opens no Rekordbox library or audit ledger. Use `read-tags --cover-art --json` with exact paths to inspect embedded artwork. The tracked workflow below records audit state and supports later review and resolution.
+
 ## Prerequisites
 
 - reklawdbox MCP server connected

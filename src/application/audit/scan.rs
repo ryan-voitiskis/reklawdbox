@@ -32,22 +32,16 @@ fn tag_snapshot(result: &FileReadResult) -> TagSnapshot {
     }
 }
 
-fn check_tags(
+pub(super) fn detect_issues(
     path: &Path,
     result: &FileReadResult,
     context: &AuditContext,
     skip: &HashSet<IssueType>,
-) -> Vec<crate::domain::audit::checks::DetectedIssue> {
-    check_snapshot_tags(path, &tag_snapshot(result), context, skip)
-}
-
-fn check_filename(
-    path: &Path,
-    result: &FileReadResult,
-    context: &AuditContext,
-    skip: &HashSet<IssueType>,
-) -> Vec<crate::domain::audit::checks::DetectedIssue> {
-    check_snapshot_filename(path, &tag_snapshot(result), context, skip)
+) -> Vec<DetectedIssue> {
+    let snapshot = tag_snapshot(result);
+    let mut issues = check_snapshot_tags(path, &snapshot, context, skip);
+    issues.extend(check_snapshot_filename(path, &snapshot, context, skip));
+    issues
 }
 
 // ---------------------------------------------------------------------------
@@ -82,13 +76,13 @@ pub(crate) fn enforce_trailing_slash(scope: &str) -> String {
     }
 }
 
-struct WalkResult {
-    files: Vec<std::path::PathBuf>,
-    warnings: Vec<String>,
+pub(super) struct WalkResult {
+    pub(super) files: Vec<std::path::PathBuf>,
+    pub(super) warnings: Vec<String>,
     had_errors: bool,
 }
 
-fn walk_audio_files(scope: &Path) -> Result<WalkResult, String> {
+pub(super) fn walk_audio_files(scope: &Path) -> Result<WalkResult, String> {
     if !scope.is_dir() {
         return Err(format!("Not a directory: {}", scope.display()));
     }
@@ -370,19 +364,8 @@ fn scan_with_freshness_key_provider(
                 state::upsert_audit_file(&tx, &path_str, &now, &retry_key, size)
                     .map_err(|e| format!("DB error upserting failed-read file: {e}"))?;
             } else {
-                let mut detected: Vec<DetectedIssue> = Vec::new();
-                detected.extend(check_tags(
-                    file_path,
-                    &read_result,
-                    &context,
-                    skip_issue_types,
-                ));
-                detected.extend(check_filename(
-                    file_path,
-                    &read_result,
-                    &context,
-                    skip_issue_types,
-                ));
+                let mut detected =
+                    detect_issues(file_path, &read_result, &context, skip_issue_types);
 
                 // Annotate rename-type issues with Rekordbox import status
                 if let Some(imported_set) = rekordbox_imported {
@@ -567,6 +550,41 @@ mod tests {
     fn open_scan_test_store(dir: &tempfile::TempDir) -> Connection {
         let db_path = dir.path().join("internal.sqlite3");
         state::open(db_path.to_str().unwrap()).unwrap()
+    }
+
+    #[test]
+    fn read_only_report_matches_ledger_checks_and_preserves_audio() {
+        let temp = tempfile::tempdir().unwrap();
+        let folder = temp.path().canonicalize().unwrap().join("crate");
+        std::fs::create_dir(&folder).unwrap();
+        let wav = folder.join("Artist - Title (Original Mix).wav");
+        write_minimal_pcm_wav(&wav);
+        let original = std::fs::read(&wav).unwrap();
+        for skip in [
+            HashSet::new(),
+            HashSet::from([IssueType::OriginalMixSuffix]),
+        ] {
+            let report = super::super::report::inspect(&folder, &skip).unwrap();
+            let report = serde_json::to_value(report).unwrap();
+            // A fresh ledger counts every open issue as a new issue.
+            let ledger_dir = tempfile::tempdir().unwrap();
+            let store = open_scan_test_store(&ledger_dir);
+            let ledger = scan(&store, folder.to_str().unwrap(), false, &skip, None).unwrap();
+            assert_eq!(
+                report["counts_by_type"],
+                serde_json::to_value(&ledger.new_issues).unwrap()
+            );
+            assert_eq!(report["complete"], true);
+            assert_eq!(report["files_read"], 1);
+            assert!(
+                report["findings"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .all(|f| f["path"] == wav.to_str().unwrap())
+            );
+        }
+        assert_eq!(std::fs::read(&wav).unwrap(), original);
     }
 
     // -- classify_track_context --

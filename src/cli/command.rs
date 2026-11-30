@@ -16,6 +16,8 @@ use crate::adapters::state as store;
 pub(crate) enum Cli {
     /// Batch audio analysis (stratum-dsp + Essentia)
     Analyze(super::analyze::AnalyzeArgs),
+    /// Report filename and tag issues in a folder (read-only JSON)
+    AuditFiles(super::audit_files::AuditFilesArgs),
     /// Manage Rekordbox library backups
     Backup(super::backup::BackupArgs),
     /// Inspect cues and verify manual removal of matching memory points
@@ -63,6 +65,7 @@ pub(crate) async fn run() -> Result<(), Box<dyn std::error::Error>> {
     );
     match Cli::parse() {
         Cli::Analyze(args) => super::analyze::run_analyze(args).await,
+        Cli::AuditFiles(args) => super::audit_files::run(args),
         Cli::Backup(args) => super::backup::run_backup(args).await,
         Cli::Cues(args) => super::cues::run(args),
         Cli::Health(args) => super::health::run(args).await,
@@ -127,6 +130,7 @@ mod tests {
                 .collect::<Vec<_>>(),
             [
                 "analyze",
+                "audit-files",
                 "backup",
                 "cues",
                 "health",

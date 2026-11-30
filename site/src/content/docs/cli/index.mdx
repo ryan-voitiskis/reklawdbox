@@ -26,6 +26,7 @@ CLI commands load env vars from `.mcp.json` automatically — same config as the
 | Command | Description |
 |---------|-------------|
 | `analyze` | Batch audio analysis |
+| `audit-files` | Report filename and tag issues in a folder |
 | `backup` | Manage Rekordbox library backups |
 | `cues` | Inspect cues and verify manual memory point removal |
 | `health` | Inspect library health and duplicates |
@@ -218,6 +219,34 @@ reklawdbox analyze --cpu overnight
 ```
 
 ---
+
+## `audit-files`
+
+Inspect an entire music folder, including its subdirectories, using the filename
+and embedded-tag checks from Collection Audit. This command reads the audio
+files directly and needs no Rekordbox library or audit ledger.
+
+```sh
+reklawdbox audit-files "/path/to/crate" --skip-issue-type GENRE_SET
+```
+
+{/* doc-contract:cli command=audit-files surface=options */}
+
+| Flag | Short | Type | Default | Description |
+|------|:-----:|------|---------|-------------|
+| `<directory>` | | path | required | Folder to inspect recursively |
+| `--skip-issue-type` | | string | | Omit the named issue type. Repeat for additional types. |
+
+{/* /doc-contract:cli */}
+
+The JSON contains file counts, findings by path, counts by issue type, and any
+read errors. The example omits the informational finding for files that already
+have a genre. A complete inspection exits successfully even when it finds
+issues. If a file or subdirectory cannot be read, the report includes
+`complete: false` and the command exits nonzero. Symbolic links inside the folder
+are skipped. For a playlist whose members share directories with other music,
+pass its exact files to `read-tags` instead. Add `--cover-art` to that command
+to inspect embedded artwork.
 
 ## `read-tags`
 
