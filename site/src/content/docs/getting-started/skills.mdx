@@ -17,7 +17,7 @@ A skill teaches your agent how to carry out a DJ task. To run checks on your col
 | [Download Genres](/skills/reklawdbox-genres.zip) | Classify untagged tracks or review existing genres. |
 | [Download Set Preparation](/skills/reklawdbox-set-preparation.zip) | Build an ordered set, a flexible crate or a chapter plan. |
 
-Library Health and Cues run end to end through either the local CLI or MCP. Intake and File and Tag Audit can inspect individual audio files with the CLI. The full audit, enrichment, staging and playlist workflows use a connected MCP session. Keep that session open while reviewing staged changes and exporting XML.
+Library Health and Cues run end to end through either the local CLI or MCP. Intake and File and Tag Audit can inspect selected audio files with `read-tags`. If your CLI offers `audit-files`, it can also report filename and tag issues across a folder. Tracked audits, enrichment, staging and playlist workflows use a connected MCP session. Keep that session open while reviewing staged changes and exporting XML.
 
 ## Install and try it
 

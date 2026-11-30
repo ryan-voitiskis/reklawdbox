@@ -1,6 +1,7 @@
 //! Command-line surface: parsing, runtime policy, progress, and presentation.
 
 mod analyze;
+mod audit_files;
 mod backup;
 pub(crate) mod command;
 mod cues;
